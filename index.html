@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RunLog — Giáo Án & Nhật Ký Chạy Bộ</title>
+  <title>RunLog — Giáo Án & Cộng Đồng Chạy Bộ</title>
   <style>
     :root {
-      /* Water element palette: deep ocean navy, sea teal, sky & silver */
       --bg: #05101d;
       --bg-elevated: #09192c;
       --card: #0e223a;
@@ -15,7 +14,6 @@
       --text-muted: #9bb7d4;
       --water-primary: #38bdf8;
       --water-teal: #2dd4bf;
-      --water-deep: #0284c7;
       --water-glow: rgba(56, 189, 248, 0.16);
       --ok: #34d399;
       --ok-bg: rgba(52, 211, 153, 0.14);
@@ -28,12 +26,7 @@
       --font-cambria: Cambria, "Liberation Serif", "Hoefler Text", Georgia, "Times New Roman", serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: var(--font-cambria);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-cambria); }
 
     body {
       background:
@@ -47,9 +40,8 @@
       padding-bottom: 48px;
     }
 
-    /* Top bar */
     .topbar {
-      background: rgba(9, 25, 44, 0.92);
+      background: rgba(9, 25, 44, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       position: sticky;
@@ -66,18 +58,9 @@
       align-items: center;
       gap: 10px;
     }
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand {
-      font-size: 1.3rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      color: var(--text);
-    }
-    .mode-pill {
+    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+    .pill {
       font-size: 0.8rem;
       padding: 3px 9px;
       border-radius: 999px;
@@ -85,18 +68,10 @@
       background: var(--card);
       color: var(--water-teal);
     }
-    .mode-pill.edit-active {
-      color: var(--warn);
-      border-color: rgba(251, 191, 36, 0.45);
-      background: var(--warn-bg);
-    }
+    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.45); background: var(--warn-bg); }
+    .pill.admin { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); background: var(--ok-bg); }
 
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
     select, input, textarea {
       background: var(--bg);
@@ -105,7 +80,6 @@
       border-radius: 9px;
       padding: 7px 11px;
       font-size: 0.95rem;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
     select:focus, input:focus, textarea:focus {
       outline: none;
@@ -126,78 +100,55 @@
       justify-content: center;
       gap: 5px;
     }
-    .btn-water {
-      background: linear-gradient(135deg, #0ea5e9, #0284c7);
-      color: #f8fafc;
-    }
-    .btn-water:hover { filter: brightness(1.08); }
-    .btn-teal {
-      background: linear-gradient(135deg, #14b8a6, #0d9488);
-      color: #f8fafc;
-    }
-    .btn-teal:hover { filter: brightness(1.08); }
-    .btn-ghost {
-      background: var(--card);
-      color: var(--text);
-      border-color: var(--border);
-    }
+    .btn-water { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #f8fafc; }
+    .btn-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); color: #f8fafc; }
+    .btn-ghost { background: var(--card); color: var(--text); border-color: var(--border); }
     .btn-ghost:hover { background: var(--card-hover); border-color: #2b547e; }
-    .btn-ghost.active-mode {
-      background: var(--water-glow);
-      border-color: var(--water-primary);
-      color: var(--water-primary);
-    }
-    .btn-danger {
-      background: var(--err-bg);
-      color: var(--err);
-      border-color: rgba(251, 113, 133, 0.35);
-    }
+    .btn-ghost.active-mode { background: var(--water-glow); border-color: var(--water-primary); color: var(--water-primary); }
+    .btn-danger { background: var(--err-bg); color: var(--err); border-color: rgba(251, 113, 133, 0.35); }
     .btn-danger:hover { background: var(--err); color: #09192c; }
     .btn-sm { padding: 5px 9px; font-size: 0.84rem; border-radius: 8px; }
 
-    /* Hide edit-only elements when in View mode */
-    body:not(.edit-mode) .edit-only {
-      display: none !important;
-    }
+    body:not(.edit-mode) .edit-only { display: none !important; }
+    body:not(.is-admin) .admin-only { display: none !important; }
 
-    /* Main container */
-    .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
 
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-    .plan-goal {
-      color: var(--water-teal);
-      font-style: italic;
-    }
-
-    /* Compact Stats */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    @media (max-width: 820px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    .stat-box {
+    /* Auth Card */
+    .auth-wrap {
+      max-width: 460px;
+      margin: 36px auto;
       background: var(--card);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--water-primary);
       border-radius: var(--radius);
-      padding: 11px 13px;
+      padding: 20px;
+    }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .auth-tabs button { flex: 1; }
+
+    .notice-box {
+      max-width: 640px;
+      margin: 32px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    /* Stats & Grid */
+    .meta-strip {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;
+    }
+    .plan-goal { color: var(--water-teal); font-style: italic; }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    @media (max-width: 820px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box {
+      background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--water-primary);
+      border-radius: var(--radius); padding: 11px 13px;
     }
     .stat-box.teal { border-top-color: var(--water-teal); }
     .stat-box.ok { border-top-color: var(--ok); }
@@ -205,39 +156,15 @@
     .stat-val { font-size: 1.32rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
     .stat-sub { font-size: 0.8rem; color: var(--text-muted); }
 
-    /* Week strip */
     .week-box {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 12px;
-      margin-bottom: 16px;
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 10px 12px; margin-bottom: 16px;
     }
-    .week-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-    .week-list {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 3px;
-      -webkit-overflow-scrolling: touch;
-    }
+    .week-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.86rem; color: var(--text-muted); margin-bottom: 8px; }
+    .week-list { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; }
     .week-btn {
-      flex: 0 0 auto;
-      min-width: 92px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 10px;
-      text-align: left;
-      color: var(--text);
+      flex: 0 0 auto; min-width: 92px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 10px; text-align: left; color: var(--text);
     }
     .week-btn:hover { border-color: var(--water-primary); }
     .week-btn.active {
@@ -247,207 +174,101 @@
     .week-btn-t { font-weight: 700; font-size: 0.9rem; }
     .week-btn-s { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
 
-    /* Days grid */
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 12px;
-    }
+    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
     @media (max-width: 600px) {
       .container { padding: 12px; }
       .days-grid { grid-template-columns: 1fr; gap: 10px; }
     }
 
     .day-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 13px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
-    .day-card.done {
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-
+    .day-card.done { border-color: rgba(52, 211, 153, 0.45); }
     .day-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(155, 183, 212, 0.14);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(155, 183, 212, 0.14);
     }
     .day-title-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
     .day-dow { font-weight: 700; font-size: 1.05rem; }
     .day-date { font-size: 0.86rem; color: var(--text-muted); }
+    .type-tag { padding: 3px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+    .workout-name { font-weight: 700; font-size: 0.96rem; }
 
-    .type-tag {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      white-space: nowrap;
-    }
-
-    .workout-name {
-      font-weight: 700;
-      font-size: 0.96rem;
-      color: var(--text);
-    }
-
-    /* Comparison table */
-    .tbl {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    .tbl th {
-      text-align: left;
-      color: var(--text-muted);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 0 4px 5px 0;
-      border-bottom: 1px solid rgba(155, 183, 212, 0.14);
-    }
-    .tbl td {
-      padding: 6px 4px 6px 0;
-      border-bottom: 1px solid rgba(155, 183, 212, 0.07);
-      font-variant-numeric: tabular-nums;
-    }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .tbl th { text-align: left; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; padding: 0 4px 5px 0; border-bottom: 1px solid rgba(155, 183, 212, 0.14); }
+    .tbl td { padding: 6px 4px 6px 0; border-bottom: 1px solid rgba(155, 183, 212, 0.07); font-variant-numeric: tabular-nums; }
     .tbl tr:last-child td { border-bottom: none; }
     .lbl { color: var(--text-muted); }
     .val { font-weight: 700; }
     .val-actual { color: var(--water-teal); }
 
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
+    .badge { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; }
     .b-ok { background: var(--ok-bg); color: var(--ok); }
     .b-warn { background: var(--warn-bg); color: var(--warn); }
     .b-err { background: var(--err-bg); color: var(--err); }
     .b-none { background: rgba(155, 183, 212, 0.12); color: var(--text-muted); }
 
     .day-note {
-      font-size: 0.88rem;
-      color: #dbeafe;
-      background: rgba(5, 16, 29, 0.55);
-      border-left: 2px solid var(--water-primary);
-      padding: 7px 10px;
-      border-radius: 0 8px 8px 0;
-      white-space: pre-line;
+      font-size: 0.88rem; color: #dbeafe; background: rgba(5, 16, 29, 0.55);
+      border-left: 2px solid var(--water-primary); padding: 7px 10px; border-radius: 0 8px 8px 0; white-space: pre-line;
     }
-
     .day-bottom {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(155, 183, 212, 0.14);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; padding-top: 8px; border-top: 1px solid rgba(155, 183, 212, 0.14);
     }
     .cal-group { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Empty state */
     .empty-box {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--card);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-      color: var(--text-muted);
+      text-align: center; padding: 42px 20px; background: var(--card);
+      border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted);
     }
 
-    /* Modals */
+    /* Modals & Admin Table */
     .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 10, 20, 0.78);
-      backdrop-filter: blur(4px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 100;
-      padding: 14px;
+      position: fixed; inset: 0; background: rgba(3, 10, 20, 0.8); backdrop-filter: blur(4px);
+      display: none; justify-content: center; align-items: center; z-index: 100; padding: 14px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      width: 100%;
-      max-width: 600px;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 18px;
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; padding: 18px;
     }
     .modal-hd {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
     }
     .modal-title { font-size: 1.12rem; font-weight: 700; }
     .x-btn { background: transparent; color: var(--text-muted); font-size: 1.35rem; padding: 2px 7px; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
 
     .sub-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; margin-bottom: 12px;
     }
-    .sub-panel h4 {
-      font-size: 0.88rem;
-      margin-bottom: 8px;
-      color: var(--water-primary);
-    }
+    .sub-panel h4 { font-size: 0.88rem; margin-bottom: 8px; color: var(--water-primary); }
     .sub-panel.actual h4 { color: var(--water-teal); }
 
-    .f-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
-    .f-group label { font-size: 0.82rem; color: var(--text-muted); }
+    .f-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .f-group label { font-size: 0.84rem; color: var(--text-muted); }
 
+    .member-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; margin-bottom: 9px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
     .type-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 10px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      margin-bottom: 7px;
-      font-size: 0.92rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 10px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 9px; margin-bottom: 7px; font-size: 0.92rem;
     }
 
     .toast {
-      position: fixed;
-      bottom: 16px;
-      right: 16px;
-      background: var(--card-hover);
-      color: var(--text);
-      border: 1px solid var(--water-primary);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      z-index: 200;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.22s;
-      pointer-events: none;
+      position: fixed; bottom: 16px; right: 16px; background: var(--card-hover);
+      color: var(--text); border: 1px solid var(--water-primary); padding: 10px 14px;
+      border-radius: 10px; font-size: 0.9rem; z-index: 200; opacity: 0;
+      transform: translateY(10px); transition: all 0.22s; pointer-events: none; max-width: 380px;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
   </style>
@@ -458,77 +279,154 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <span class="brand">RunLog</span>
-        <span class="mode-pill" id="modeBadge">Chế độ Xem</span>
+        <span class="pill" id="userBadge">Chưa đăng nhập</span>
+        <span class="pill" id="modeBadge" style="display:none;">Chế độ Xem</span>
       </div>
 
-      <div class="toolbar">
+      <div class="toolbar" id="signedInToolbar" style="display:none;">
         <select id="planSelect" title="Chọn giáo án">
           <option value="">Đang tải...</option>
         </select>
 
-        <button class="btn-ghost active-mode" id="toggleModeBtn" type="button">Chế độ Sửa</button>
+        <button class="btn-ghost" id="toggleModeBtn" type="button">Chế độ Sửa</button>
         <button class="btn-water btn-sm edit-only" id="openNewPlanBtn" type="button">+ Giáo án</button>
         <button class="btn-ghost btn-sm edit-only" id="openTypesBtn" type="button">Kiểu bài</button>
         <button class="btn-danger btn-sm edit-only" id="deletePlanBtn" type="button">Xóa giáo án</button>
+        <button class="btn-teal btn-sm admin-only" id="openAdminBtn" type="button">Quản lý thành viên</button>
+        <button class="btn-ghost btn-sm" id="logoutBtn" type="button">Đăng xuất</button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div id="emptyState" class="empty-box" style="display:none;">
-      <h3 style="color:var(--text); margin-bottom:6px;">Chưa có giáo án nào</h3>
-      <p style="margin-bottom:14px;">Bật <strong>Chế độ Sửa</strong> và bấm <strong>+ Giáo án</strong> để tạo giáo án tổng (ví dụ: 15 tuần TPM68).</p>
-      <button class="btn-water" type="button" id="emptyCreateBtn">+ Tạo giáo án</button>
-    </div>
+    <!-- 1. Login / Register Box -->
+    <section class="auth-wrap" id="authSection">
+      <h2 style="margin-bottom:6px; font-size:1.25rem;">Đăng Nhập / Đăng Ký Tài Khoản</h2>
+      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
+        Thành viên mới cần cung cấp đủ <strong>Họ tên, Email, Số điện thoại</strong>. Mật khẩu sẽ được gửi qua email sau khi đăng ký, tài khoản cần được quản trị viên duyệt trước khi sử dụng.
+      </p>
 
-    <div id="dashboard" style="display:none;">
-      <div class="meta-strip">
-        <div>
-          <strong id="planTitleText"></strong>
-          <span id="planDateText"></span>
-          <span class="plan-goal" id="planGoalText"></span>
-        </div>
-        <span id="syncText" style="color:var(--water-teal);">● Đồng bộ Firestore</span>
+      <div class="auth-tabs">
+        <button type="button" class="btn-water" id="tabLoginBtn">Đăng nhập</button>
+        <button type="button" class="btn-ghost" id="tabRegisterBtn">Đăng ký mới</button>
       </div>
 
-      <section class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">Tổng Km Giáo Án (TT / KH)</div>
-          <div class="stat-val" id="statAllKm">0 / 0 km</div>
-          <div class="stat-sub" id="statAllPct">0% khối lượng</div>
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="f-group">
+          <label>Email</label>
+          <input type="email" id="loginEmailInp" required placeholder="name@example.com" />
         </div>
-        <div class="stat-box teal">
-          <div class="stat-label">Km Tuần Này (TT / KH)</div>
-          <div class="stat-val" id="statWeekKm">0 / 0 km</div>
-          <div class="stat-sub" id="statWeekPct">0% kế hoạch tuần</div>
+        <div class="f-group">
+          <label>Mật khẩu</label>
+          <input type="password" id="loginPassInp" required placeholder="Nhập mật khẩu được cấp qua email" />
         </div>
-        <div class="stat-box ok">
-          <div class="stat-label">Số Hoạt Động Đã Chạy</div>
-          <div class="stat-val" id="statRunsAll">0 buổi</div>
-          <div class="stat-sub" id="statRunsWeek">Tuần này: 0 buổi</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
+          <button type="button" class="btn-ghost btn-sm" id="forgotPassBtn">Quên mật khẩu / Gửi lại mail</button>
+          <button type="submit" class="btn-water">Đăng nhập</button>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">Pace Trung Bình Thực Tế</div>
-          <div class="stat-val" id="statPaceAll">--:-- /km</div>
-          <div class="stat-sub" id="statPaceWeek">Tuần này: --:-- /km</div>
-        </div>
-      </section>
+      </form>
 
-      <section class="week-box">
-        <div class="week-header">
-          <span>DANH SÁCH TUẦN</span>
-          <span id="weekRangeText" style="color:var(--water-primary);"></span>
+      <!-- Register Form -->
+      <form id="registerForm" style="display:none;">
+        <div class="f-group">
+          <label>Họ và tên (*)</label>
+          <input type="text" id="regNameInp" required placeholder="Ví dụ: Nguyễn Văn An" />
         </div>
-        <div class="week-list" id="weekList"></div>
-      </section>
+        <div class="f-group">
+          <label>Email (*)</label>
+          <input type="email" id="regEmailInp" required placeholder="banbe@example.com" />
+        </div>
+        <div class="f-group">
+          <label>Số điện thoại (*)</label>
+          <input type="tel" id="regPhoneInp" required pattern="[0-9+\-\s]{8,15}" placeholder="Ví dụ: 0912345678" />
+        </div>
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn-teal" style="width:100%;">Gửi đăng ký & Nhận mật khẩu qua email</button>
+        </div>
+      </form>
+    </section>
 
-      <section class="days-grid" id="daysGrid"></section>
+    <!-- 2. Pending / Rejected Notice -->
+    <section class="notice-box" id="pendingSection" style="display:none;">
+      <h3 style="color:var(--warn); margin-bottom:8px;">Tài khoản đang chờ quản trị viên duyệt</h3>
+      <p style="color:var(--text-muted); margin-bottom:12px;" id="pendingDetailText">
+        Hồ sơ của bạn đã được ghi nhận. Vui lòng chờ quản trị viên (<strong>duannt.simple@gmail.com</strong>) phê duyệt để bắt đầu tạo và quản lý giáo án.
+      </p>
+      <button type="button" class="btn-ghost" id="pendingLogoutBtn">Đăng xuất</button>
+    </section>
+
+    <!-- 3. Main App -->
+    <div id="appContent" style="display:none;">
+      <div id="emptyState" class="empty-box" style="display:none;">
+        <h3 style="color:var(--text); margin-bottom:6px;">Chưa có giáo án nào</h3>
+        <p style="margin-bottom:14px;">Bật <strong>Chế độ Sửa</strong> và bấm <strong>+ Giáo án</strong> để tạo giáo án cá nhân cho bạn.</p>
+        <button class="btn-water" type="button" id="emptyCreateBtn">+ Tạo giáo án</button>
+      </div>
+
+      <div id="dashboard" style="display:none;">
+        <div class="meta-strip">
+          <div>
+            <strong id="planTitleText"></strong>
+            <span id="planDateText"></span>
+            <span class="plan-goal" id="planGoalText"></span>
+          </div>
+          <span id="syncText" style="color:var(--water-teal);">● Đồng bộ Firestore</span>
+        </div>
+
+        <section class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tổng Km Giáo Án (TT / KH)</div>
+            <div class="stat-val" id="statAllKm">0 / 0 km</div>
+            <div class="stat-sub" id="statAllPct">0% toàn giáo án</div>
+          </div>
+          <div class="stat-box teal">
+            <div class="stat-label">Km Tuần Này (TT / KH)</div>
+            <div class="stat-val" id="statWeekKm">0 / 0 km</div>
+            <div class="stat-sub" id="statWeekPct">0% kế hoạch tuần</div>
+          </div>
+          <div class="stat-box ok">
+            <div class="stat-label">Số Hoạt Động Đã Chạy</div>
+            <div class="stat-val" id="statRunsAll">0 buổi</div>
+            <div class="stat-sub" id="statRunsWeek">Tuần này: 0 buổi</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Pace Trung Bình Thực Tế</div>
+            <div class="stat-val" id="statPaceAll">--:-- /km</div>
+            <div class="stat-sub" id="statPaceWeek">Tuần này: --:-- /km</div>
+          </div>
+        </section>
+
+        <section class="week-box">
+          <div class="week-header">
+            <span>DANH SÁCH TUẦN</span>
+            <span id="weekRangeText" style="color:var(--water-primary);"></span>
+          </div>
+          <div class="week-list" id="weekList"></div>
+        </section>
+
+        <section class="days-grid" id="daysGrid"></section>
+      </div>
     </div>
   </main>
 
+  <!-- Modal: Admin Member Management -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal">
+      <div class="modal-hd">
+        <div class="modal-title">Quản Lý Thành Viên (Admin: duannt.simple@gmail.com)</div>
+        <button class="x-btn" type="button" data-close="adminModal">&times;</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
+        Duyệt tài khoản thành viên mới hoặc xóa thành viên vi phạm (hệ thống ghi lý do thông báo khi xóa).
+      </p>
+      <div id="membersList">Đang tải danh sách thành viên...</div>
+    </div>
+  </div>
+
   <!-- Modal: Create Plan -->
   <div class="modal-bg" id="newPlanModal">
-    <div class="modal">
+    <div class="modal" style="max-width:540px;">
       <div class="modal-hd">
         <div class="modal-title">Tạo Giáo Án Mới</div>
         <button class="x-btn" type="button" data-close="newPlanModal">&times;</button>
@@ -550,7 +448,7 @@
         </div>
         <div class="f-group">
           <label>Mục tiêu / ghi chú</label>
-          <input type="text" id="planGoalInp" placeholder="Ví dụ: FM sub 3:20, giữ nhịp ổn định" />
+          <input type="text" id="planGoalInp" placeholder="Ví dụ: Hoàn thành FM mục tiêu" />
         </div>
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
           <button type="button" class="btn-ghost" data-close="newPlanModal">Hủy</button>
@@ -562,7 +460,7 @@
 
   <!-- Modal: Edit Day -->
   <div class="modal-bg" id="dayModal">
-    <div class="modal">
+    <div class="modal" style="max-width:600px;">
       <div class="modal-hd">
         <div>
           <div class="modal-title" id="dayModalTitle">Chi tiết ngày</div>
@@ -654,8 +552,22 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDoc, updateDoc, deleteDoc,
+      onSnapshot, query, where
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "duannt.simple@gmail.com";
+
+    // Tùy chọn điền thông tin EmailJS nếu muốn gửi mật khẩu tự động qua email
+    const EMAILJS_CONFIG = {
+      publicKey: "",
+      serviceId: "",
+      templateId: ""
+    };
 
     const firebaseConfig = {
       apiKey: "AIzaSyBYIZ52B6S-JSCjQG0cLJXLuitrV4I8W6E",
@@ -668,6 +580,7 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     const DEFAULT_TYPES = [
@@ -683,36 +596,57 @@
     const DOW = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
     const state = {
-      plans: [],
-      currentPlanId: localStorage.getItem("runlog_active_plan") || "",
-      selectedWeek: 1,
+      user: null,
+      profile: null,
+      isAdmin: false,
+      isApproved: false,
       isEditMode: false,
-      workoutTypes: [...DEFAULT_TYPES]
+      plans: [],
+      currentPlanId: "",
+      selectedWeek: 1,
+      workoutTypes: [...DEFAULT_TYPES],
+      unsubPlans: null,
+      unsubMembers: null
     };
-
-    function applyEditModeUI() {
-      document.body.classList.toggle("edit-mode", state.isEditMode);
-      const badge = document.getElementById("modeBadge");
-      const btn = document.getElementById("toggleModeBtn");
-      if (state.isEditMode) {
-        badge.textContent = "Chế độ Sửa";
-        badge.classList.add("edit-active");
-        btn.textContent = "Xong / Xem";
-        btn.classList.add("active-mode");
-      } else {
-        badge.textContent = "Chế độ Xem";
-        badge.classList.remove("edit-active");
-        btn.textContent = "Chế độ Sửa";
-        btn.classList.remove("active-mode");
-      }
-      renderDashboard();
-    }
 
     function toast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 2400);
+      setTimeout(() => el.classList.remove("show"), 3600);
+    }
+
+    function generateTempPassword() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#";
+      let pass = "";
+      for (let i = 0; i < 10; i++) pass += chars[Math.floor(Math.random() * chars.length)];
+      return pass;
+    }
+
+    async function trySendPasswordEmail(toEmail, fullName, tempPassword) {
+      if (!EMAILJS_CONFIG.publicKey || !EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.templateId) {
+        return false;
+      }
+      try {
+        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            service_id: EMAILJS_CONFIG.serviceId,
+            template_id: EMAILJS_CONFIG.templateId,
+            user_id: EMAILJS_CONFIG.publicKey,
+            template_params: {
+              to_email: toEmail,
+              to_name: fullName,
+              password: tempPassword,
+              app_url: window.location.href
+            }
+          })
+        });
+        return res.ok;
+      } catch {
+        return false;
+      }
     }
 
     function parsePaceSec(str) {
@@ -785,35 +719,180 @@
       return { distHtml, paceHtml, hrHtml };
     }
 
-    // Firestore listeners
-    const typesRef = doc(db, "runlog_meta", "workout_types");
-    onSnapshot(typesRef, async (snap) => {
-      if (snap.exists() && Array.isArray(snap.data().list) && snap.data().list.length) {
-        state.workoutTypes = snap.data().list;
-      } else {
-        await setDoc(typesRef, { list: DEFAULT_TYPES });
-      }
-      renderTypes();
-      renderDashboard();
-    });
+    // Auth state listener
+    onAuthStateChanged(auth, async (user) => {
+      if (state.unsubPlans) { state.unsubPlans(); state.unsubPlans = null; }
+      if (state.unsubMembers) { state.unsubMembers(); state.unsubMembers = null; }
 
-    const plansRef = collection(db, "runlog_plans");
-    onSnapshot(plansRef, (snap) => {
+      state.user = user;
+      state.profile = null;
+      state.isAdmin = false;
+      state.isApproved = false;
+      state.isEditMode = false;
       state.plans = [];
-      snap.forEach(docSnap => state.plans.push({ id: docSnap.id, ...docSnap.data() }));
-      state.plans.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
-      if (state.plans.length > 0) {
-        if (!state.plans.some(p => p.id === state.currentPlanId)) {
-          state.currentPlanId = state.plans[0].id;
-          localStorage.setItem("runlog_active_plan", state.currentPlanId);
-        }
-      } else {
-        state.currentPlanId = "";
+      if (!user) {
+        document.body.classList.remove("edit-mode", "is-admin");
+        document.getElementById("userBadge").textContent = "Chưa đăng nhập";
+        document.getElementById("userBadge").className = "pill";
+        document.getElementById("modeBadge").style.display = "none";
+        document.getElementById("signedInToolbar").style.display = "none";
+        document.getElementById("authSection").style.display = "block";
+        document.getElementById("pendingSection").style.display = "none";
+        document.getElementById("appContent").style.display = "none";
+        return;
       }
-      renderPlanSelect();
-      renderDashboard();
+
+      const emailLower = (user.email || "").toLowerCase();
+      const userDocRef = doc(db, "runlog_users", user.uid);
+      let snap = await getDoc(userDocRef);
+
+      if (!snap.exists() && emailLower === ADMIN_EMAIL) {
+        await setDoc(userDocRef, {
+          uid: user.uid,
+          email: ADMIN_EMAIL,
+          fullName: "Quản trị viên RunLog",
+          phone: "",
+          role: "admin",
+          status: "approved",
+          createdAt: Date.now()
+        });
+        snap = await getDoc(userDocRef);
+      }
+
+      state.profile = snap.exists() ? snap.data() : { email: user.email, status: "pending", role: "member" };
+      state.isAdmin = emailLower === ADMIN_EMAIL || state.profile.role === "admin";
+      state.isApproved = state.isAdmin || state.profile.status === "approved";
+
+      document.body.classList.toggle("is-admin", state.isAdmin);
+      document.body.classList.toggle("edit-mode", state.isEditMode);
+
+      const uBadge = document.getElementById("userBadge");
+      uBadge.textContent = state.isAdmin ? `Admin: ${user.email}` : `${state.profile.fullName || user.email}`;
+      uBadge.className = state.isAdmin ? "pill admin" : (state.isApproved ? "pill" : "pill warn");
+
+      if (!state.isApproved) {
+        document.getElementById("signedInToolbar").style.display = "none";
+        document.getElementById("modeBadge").style.display = "none";
+        document.getElementById("authSection").style.display = "none";
+        document.getElementById("pendingSection").style.display = "block";
+        document.getElementById("appContent").style.display = "none";
+        document.getElementById("pendingDetailText").textContent =
+          `Tài khoản (${user.email}) đang ở trạng thái "${state.profile.status || "pending"}". Vui lòng đợi quản trị viên (${ADMIN_EMAIL}) duyệt tài khoản.`;
+        return;
+      }
+
+      document.getElementById("signedInToolbar").style.display = "flex";
+      document.getElementById("modeBadge").style.display = "inline-block";
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("pendingSection").style.display = "none";
+      document.getElementById("appContent").style.display = "block";
+      applyModeLabel();
+
+      // Load workout types
+      onSnapshot(doc(db, "runlog_meta", "workout_types"), async (tSnap) => {
+        if (tSnap.exists() && Array.isArray(tSnap.data().list) && tSnap.data().list.length) {
+          state.workoutTypes = tSnap.data().list;
+        } else if (state.isAdmin) {
+          await setDoc(doc(db, "runlog_meta", "workout_types"), { list: DEFAULT_TYPES });
+        }
+        renderTypes();
+        renderDashboard();
+      });
+
+      // Load plans of current user
+      const qPlans = query(collection(db, "runlog_plans"), where("ownerUid", "==", user.uid));
+      state.unsubPlans = onSnapshot(qPlans, (pSnap) => {
+        state.plans = [];
+        pSnap.forEach(d => state.plans.push({ id: d.id, ...d.data() }));
+        state.plans.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        const savedKey = `runlog_plan_${user.uid}`;
+        const savedId = localStorage.getItem(savedKey);
+        if (state.plans.length > 0) {
+          state.currentPlanId = state.plans.some(p => p.id === savedId) ? savedId : state.plans[0].id;
+          localStorage.setItem(savedKey, state.currentPlanId);
+        } else {
+          state.currentPlanId = "";
+        }
+        renderPlanSelect();
+        renderDashboard();
+      });
+
+      // If admin, subscribe to members list
+      if (state.isAdmin) {
+        state.unsubMembers = onSnapshot(collection(db, "runlog_users"), (mSnap) => {
+          const list = [];
+          mSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
+          renderMembers(list);
+        });
+      }
     });
+
+    function applyModeLabel() {
+      document.body.classList.toggle("edit-mode", state.isEditMode);
+      const mBadge = document.getElementById("modeBadge");
+      const tBtn = document.getElementById("toggleModeBtn");
+      if (state.isEditMode) {
+        mBadge.textContent = "Chế độ Sửa";
+        mBadge.className = "pill warn";
+        tBtn.textContent = "Xong / Xem";
+        tBtn.classList.add("active-mode");
+      } else {
+        mBadge.textContent = "Chế độ Xem";
+        mBadge.className = "pill";
+        tBtn.textContent = "Chế độ Sửa";
+        tBtn.classList.remove("active-mode");
+      }
+      renderDashboard();
+    }
+
+    function renderMembers(members) {
+      const wrap = document.getElementById("membersList");
+      wrap.innerHTML = "";
+      if (!members.length) {
+        wrap.innerHTML = `<p style="color:var(--text-muted);">Chưa có thành viên nào.</p>`;
+        return;
+      }
+      members.forEach(m => {
+        const isSelfAdmin = (m.email || "").toLowerCase() === ADMIN_EMAIL;
+        const card = document.createElement("div");
+        card.className = "member-card";
+        card.innerHTML = `
+          <div>
+            <div><strong>${m.fullName || "(Chưa rõ tên)"}</strong> • <span style="color:var(--water-primary);">${m.email}</span></div>
+            <div style="font-size:0.85rem; color:var(--text-muted);">SĐT: ${m.phone || "N/A"} | Trạng thái: <strong>${m.status || "pending"}</strong></div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            ${m.status !== "approved" ? `<button type="button" class="btn-teal btn-sm" data-approve="${m.id}">Duyệt</button>` : ""}
+            ${!isSelfAdmin ? `<button type="button" class="btn-danger btn-sm" data-kick="${m.id}" data-email="${m.email}">Xóa & Thông báo</button>` : ""}
+          </div>
+        `;
+        wrap.appendChild(card);
+      });
+
+      wrap.querySelectorAll("[data-approve]").forEach(b => {
+        b.addEventListener("click", async () => {
+          await updateDoc(doc(db, "runlog_users", b.dataset.approve), {
+            status: "approved",
+            approvedAt: Date.now()
+          });
+          toast("Đã duyệt thành viên");
+        });
+      });
+
+      wrap.querySelectorAll("[data-kick]").forEach(b => {
+        b.addEventListener("click", async () => {
+          const uid = b.dataset.kick;
+          const email = b.dataset.email;
+          const reason = prompt(`Nhập lý do thông báo khi xóa thành viên ${email}:`, "Vi phạm quy định cộng đồng RunLog");
+          if (reason === null) return;
+          await deleteDoc(doc(db, "runlog_users", uid));
+          alert(`Đã xóa hồ sơ thành viên ${email}.\nNội dung thông báo trước khi xóa: "${reason}"`);
+          toast(`Đã xóa thành viên ${email}`);
+        });
+      });
+    }
 
     function getPlan() {
       return state.plans.find(p => p.id === state.currentPlanId) || null;
@@ -860,7 +939,7 @@
           const next = prompt("Tên mới:", state.workoutTypes[i].name);
           if (!next || !next.trim()) return;
           state.workoutTypes[i].name = next.trim();
-          await setDoc(typesRef, { list: state.workoutTypes });
+          await setDoc(doc(db, "runlog_meta", "workout_types"), { list: state.workoutTypes });
           toast("Đã sửa kiểu bài");
         });
       });
@@ -871,7 +950,7 @@
           if (state.workoutTypes.length <= 1) return alert("Cần giữ tối thiểu 1 kiểu bài.");
           if (!confirm(`Xóa "${state.workoutTypes[i].name}"?`)) return;
           state.workoutTypes.splice(i, 1);
-          await setDoc(typesRef, { list: state.workoutTypes });
+          await setDoc(doc(db, "runlog_meta", "workout_types"), { list: state.workoutTypes });
           toast("Đã xóa kiểu bài");
         });
       });
@@ -937,7 +1016,6 @@
       document.getElementById("statPaceAll").textContent = `${fmtPace(allDistP > 0 ? allSecW / allDistP : 0)} /km`;
       document.getElementById("statPaceWeek").textContent = `Tuần ${state.selectedWeek}: ${fmtPace(wkDistP > 0 ? wkSecW / wkDistP : 0)} /km`;
 
-      // Weeks
       const weekList = document.getElementById("weekList");
       weekList.innerHTML = "";
       for (let w = 1; w <= plan.weeks; w++) {
@@ -956,7 +1034,6 @@
       const dEnd = addDays(plan.startDate, startOff + 6);
       document.getElementById("weekRangeText").textContent = `Tuần ${state.selectedWeek}: ${dStart.view} - ${dEnd.view}`;
 
-      // Days
       const grid = document.getElementById("daysGrid");
       grid.innerHTML = "";
       for (let d = 1; d <= 7; d++) {
@@ -1040,15 +1117,11 @@
 
         card.querySelector(`[data-ics="${key}"]`).addEventListener("click", () => {
           const ics = [
-            "BEGIN:VCALENDAR",
-            "VERSION:2.0",
-            "BEGIN:VEVENT",
-            `DTSTART:${ymd}T053000`,
-            `DTEND:${ymd}T070000`,
+            "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT",
+            `DTSTART:${ymd}T053000`, `DTEND:${ymd}T070000`,
             `SUMMARY:[RunLog] ${tObj.name}${item.title ? ": " + item.title : ""}`,
             `DESCRIPTION:KH ${item.planDist || 0} km | Pace ${item.planPace || "--:--"} | ${(item.note || "").replace(/\n/g, "\\n")}`,
-            "END:VEVENT",
-            "END:VCALENDAR"
+            "END:VEVENT", "END:VCALENDAR"
           ].join("\r\n");
           const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
           const url = URL.createObjectURL(blob);
@@ -1087,19 +1160,103 @@
       document.getElementById("actualPaceInp").value = item.actualPace || "";
       document.getElementById("actualHrInp").value = item.actualHr || "";
       document.getElementById("dayNoteInp").value = item.note || "";
-
       document.getElementById("dayModal").classList.add("open");
     }
 
-    // Events
+    // Auth Tabs & Forms
+    document.getElementById("tabLoginBtn").addEventListener("click", () => {
+      document.getElementById("loginForm").style.display = "block";
+      document.getElementById("registerForm").style.display = "none";
+      document.getElementById("tabLoginBtn").className = "btn-water";
+      document.getElementById("tabRegisterBtn").className = "btn-ghost";
+    });
+
+    document.getElementById("tabRegisterBtn").addEventListener("click", () => {
+      document.getElementById("loginForm").style.display = "none";
+      document.getElementById("registerForm").style.display = "block";
+      document.getElementById("tabRegisterBtn").className = "btn-teal";
+      document.getElementById("tabLoginBtn").className = "btn-ghost";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmailInp").value.trim();
+      const pass = document.getElementById("loginPassInp").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        toast("Đăng nhập thành công");
+      } catch (err) {
+        alert("Đăng nhập thất bại: " + err.message);
+      }
+    });
+
+    document.getElementById("forgotPassBtn").addEventListener("click", async () => {
+      const email = document.getElementById("loginEmailInp").value.trim();
+      if (!email) return alert("Vui lòng nhập email ở ô Email trước.");
+      try {
+        await sendPasswordResetEmail(auth, email);
+        alert(`Đã gửi liên kết đặt lại / cấp mật khẩu qua email tới ${email}.`);
+      } catch (err) {
+        alert("Không gửi được email: " + err.message);
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById("regNameInp").value.trim();
+      const email = document.getElementById("regEmailInp").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhoneInp").value.trim();
+      if (!fullName || !email || !phone) return alert("Vui lòng điền đủ Họ tên, Email và Số điện thoại.");
+
+      const tempPass = generateTempPassword();
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, tempPass);
+        const isAdminAccount = email === ADMIN_EMAIL;
+
+        await setDoc(doc(db, "runlog_users", cred.user.uid), {
+          uid: cred.user.uid,
+          fullName,
+          email,
+          phone,
+          role: isAdminAccount ? "admin" : "member",
+          status: isAdminAccount ? "approved" : "pending",
+          createdAt: Date.now()
+        });
+
+        const sent = await trySendPasswordEmail(email, fullName, tempPass);
+        try { await sendPasswordResetEmail(auth, email); } catch {}
+
+        if (sent) {
+          alert(`Đăng ký thành công!\nMật khẩu tạm đã gửi tới ${email}.\nTài khoản đang chờ quản trị viên (${ADMIN_EMAIL}) duyệt.`);
+        } else {
+          alert(
+            `Đăng ký thành công!\nMật khẩu khởi tạo của tài khoản là: ${tempPass}\n` +
+            `(Hệ thống cũng đã kích hoạt gửi mail đặt lại mật khẩu tới ${email}).\n` +
+            `Tài khoản hiện ở trạng thái CHỜ DUYỆT — vui lòng liên hệ quản trị viên ${ADMIN_EMAIL} để duyệt.`
+          );
+        }
+        document.getElementById("registerForm").reset();
+      } catch (err) {
+        alert("Lỗi đăng ký: " + err.message);
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+    document.getElementById("pendingLogoutBtn").addEventListener("click", () => signOut(auth));
+
+    // App Actions
     document.getElementById("toggleModeBtn").addEventListener("click", () => {
       state.isEditMode = !state.isEditMode;
-      applyEditModeUI();
+      applyModeLabel();
+    });
+
+    document.getElementById("openAdminBtn").addEventListener("click", () => {
+      document.getElementById("adminModal").classList.add("open");
     });
 
     document.getElementById("emptyCreateBtn").addEventListener("click", () => {
       state.isEditMode = true;
-      applyEditModeUI();
+      applyModeLabel();
       document.getElementById("planStartInp").value = new Date().toISOString().split("T")[0];
       document.getElementById("newPlanModal").classList.add("open");
     });
@@ -1122,12 +1279,13 @@
     document.getElementById("planSelect").addEventListener("change", (e) => {
       state.currentPlanId = e.target.value;
       state.selectedWeek = 1;
-      localStorage.setItem("runlog_active_plan", state.currentPlanId);
+      if (state.user) localStorage.setItem(`runlog_plan_${state.user.uid}`, state.currentPlanId);
       renderDashboard();
     });
 
     document.getElementById("newPlanForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!state.user || !state.isApproved) return;
       const name = document.getElementById("planNameInp").value.trim();
       const startDate = document.getElementById("planStartInp").value;
       const weeks = parseInt(document.getElementById("planWeeksInp").value, 10) || 15;
@@ -1136,12 +1294,14 @@
 
       const id = "plan_" + Date.now();
       await setDoc(doc(db, "runlog_plans", id), {
+        ownerUid: state.user.uid,
+        ownerEmail: state.user.email,
         name, startDate, weeks, goal, days: {}, createdAt: Date.now()
       });
 
       state.currentPlanId = id;
       state.selectedWeek = 1;
-      localStorage.setItem("runlog_active_plan", id);
+      localStorage.setItem(`runlog_plan_${state.user.uid}`, id);
       document.getElementById("newPlanForm").reset();
       document.getElementById("newPlanModal").classList.remove("open");
       toast(`Đã tạo "${name}"`);
@@ -1194,12 +1354,10 @@
       if (!name) return;
       const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3);
       state.workoutTypes.push({ id, name, color });
-      await setDoc(typesRef, { list: state.workoutTypes });
+      await setDoc(doc(db, "runlog_meta", "workout_types"), { list: state.workoutTypes });
       document.getElementById("newTypeNameInp").value = "";
       toast(`Đã thêm "${name}"`);
     });
-
-    applyEditModeUI();
   </script>
 </body>
 </html>
