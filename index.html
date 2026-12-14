@@ -2,1219 +2,610 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RunLog — Giáo Án & Cộng Đồng Chạy Bộ</title>
-  <style>
-    :root {
-      --bg: #05101d;
-      --bg-elevated: #09192c;
-      --card: #0e223a;
-      --card-hover: #132c4a;
-      --text: #eef6ff;
-      --text-muted: #9bb7d4;
-      --water-primary: #38bdf8;
-      --water-teal: #2dd4bf;
-      --water-glow: rgba(56, 189, 248, 0.16);
-      --ok: #34d399;
-      --ok-bg: rgba(52, 211, 153, 0.14);
-      --warn: #fbbf24;
-      --warn-bg: rgba(251, 191, 36, 0.14);
-      --err: #fb7185;
-      --err-bg: rgba(251, 113, 133, 0.14);
-      --border: #1b3857;
-      --radius: 12px;
-      --font-cambria: Cambria, "Liberation Serif", "Hoefler Text", Georgia, "Times New Roman", serif;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-cambria); }
-
-    body {
-      background:
-        radial-gradient(circle at 12% 0%, rgba(14, 165, 233, 0.14), transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(45, 212, 191, 0.10), transparent 38%),
-        var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-      font-size: 16px;
-      min-height: 100vh;
-      padding-bottom: 48px;
-    }
-
-    .topbar {
-      background: rgba(9, 25, 44, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      padding: 10px 16px;
-    }
-    .topbar-inner {
-      max-width: 1180px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { font-size: 1.3rem; font-weight: 700; color: var(--text); }
-    .pill {
-      font-size: 0.8rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--water-teal);
-    }
-    .pill.warn { color: var(--warn); border-color: rgba(251, 191, 36, 0.45); background: var(--warn-bg); }
-    .pill.admin { color: var(--ok); border-color: rgba(52, 211, 153, 0.45); background: var(--ok-bg); }
-
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    select, input, textarea {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 7px 11px;
-      font-size: 0.95rem;
-    }
-    select:focus, input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--water-primary);
-      box-shadow: 0 0 0 3px var(--water-glow);
-    }
-
-    button {
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.18s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-    }
-    .btn-water { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #f8fafc; }
-    .btn-teal { background: linear-gradient(135deg, #14b8a6, #0d9488); color: #f8fafc; }
-    .btn-ghost { background: var(--card); color: var(--text); border-color: var(--border); }
-    .btn-ghost:hover { background: var(--card-hover); border-color: #2b547e; }
-    .btn-ghost.active-mode { background: var(--water-glow); border-color: var(--water-primary); color: var(--water-primary); }
-    .btn-danger { background: var(--err-bg); color: var(--err); border-color: rgba(251, 113, 133, 0.35); }
-    .btn-danger:hover { background: var(--err); color: #09192c; }
-    .btn-sm { padding: 5px 9px; font-size: 0.84rem; border-radius: 8px; }
-
-    body:not(.edit-mode) .edit-only { display: none !important; }
-    body:not(.is-admin) .admin-only { display: none !important; }
-
-    .container { max-width: 1180px; margin: 0 auto; padding: 16px; }
-
-    /* Auth Card */
-    .auth-wrap {
-      max-width: 460px;
-      margin: 36px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-    .auth-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .auth-tabs button { flex: 1; }
-
-    .notice-box {
-      max-width: 640px;
-      margin: 32px auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-    }
-
-    /* Stats & Grid */
-    .meta-strip {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;
-    }
-    .plan-goal { color: var(--water-teal); font-style: italic; }
-
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
-    }
-    @media (max-width: 820px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stat-box {
-      background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--water-primary);
-      border-radius: var(--radius); padding: 11px 13px;
-    }
-    .stat-box.teal { border-top-color: var(--water-teal); }
-    .stat-box.ok { border-top-color: var(--ok); }
-    .stat-label { font-size: 0.82rem; color: var(--text-muted); }
-    .stat-val { font-size: 1.32rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
-    .stat-sub { font-size: 0.8rem; color: var(--text-muted); }
-
-    .week-box {
-      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 10px 12px; margin-bottom: 16px;
-    }
-    .week-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 0.86rem; color: var(--text-muted); margin-bottom: 8px; }
-    .week-list { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; }
-    .week-btn {
-      flex: 0 0 auto; min-width: 92px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 10px; text-align: left; color: var(--text);
-    }
-    .week-btn:hover { border-color: var(--water-primary); }
-    .week-btn.active {
-      background: linear-gradient(145deg, rgba(14, 165, 233, 0.25), rgba(45, 212, 191, 0.14));
-      border-color: var(--water-primary);
-    }
-    .week-btn-t { font-weight: 700; font-size: 0.9rem; }
-    .week-btn-s { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
-
-    .days-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
-    @media (max-width: 600px) {
-      .container { padding: 12px; }
-      .days-grid { grid-template-columns: 1fr; gap: 10px; }
-    }
-
-    .day-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 13px 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-    }
-    .day-card.done { border-color: rgba(52, 211, 153, 0.45); }
-    .day-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding-bottom: 8px; border-bottom: 1px solid rgba(155, 183, 212, 0.14);
-    }
-    .day-title-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-    .day-dow { font-weight: 700; font-size: 1.05rem; }
-    .day-date { font-size: 0.86rem; color: var(--text-muted); }
-    .type-tag { padding: 3px 9px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
-    .workout-name { font-weight: 700; font-size: 0.96rem; }
-
-    .tbl { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    .tbl th { text-align: left; color: var(--text-muted); font-size: 0.78rem; font-weight: 700; padding: 0 4px 5px 0; border-bottom: 1px solid rgba(155, 183, 212, 0.14); }
-    .tbl td { padding: 6px 4px 6px 0; border-bottom: 1px solid rgba(155, 183, 212, 0.07); font-variant-numeric: tabular-nums; }
-    .tbl tr:last-child td { border-bottom: none; }
-    .lbl { color: var(--text-muted); }
-    .val { font-weight: 700; }
-    .val-actual { color: var(--water-teal); }
-
-    .badge { display: inline-block; padding: 2px 6px; border-radius: 6px; font-size: 0.76rem; font-weight: 700; }
-    .b-ok { background: var(--ok-bg); color: var(--ok); }
-    .b-warn { background: var(--warn-bg); color: var(--warn); }
-    .b-err { background: var(--err-bg); color: var(--err); }
-    .b-none { background: rgba(155, 183, 212, 0.12); color: var(--text-muted); }
-
-    .day-note {
-      font-size: 0.88rem; color: #dbeafe; background: rgba(5, 16, 29, 0.55);
-      border-left: 2px solid var(--water-primary); padding: 7px 10px; border-radius: 0 8px 8px 0; white-space: pre-line;
-    }
-    .day-bottom {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 8px; padding-top: 8px; border-top: 1px solid rgba(155, 183, 212, 0.14);
-    }
-    .cal-group { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    .empty-box {
-      text-align: center; padding: 42px 20px; background: var(--card);
-      border: 1px dashed var(--border); border-radius: var(--radius); color: var(--text-muted);
-    }
-
-    /* Modals & Admin Table */
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(3, 10, 20, 0.8); backdrop-filter: blur(4px);
-      display: none; justify-content: center; align-items: center; z-index: 100; padding: 14px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 14px;
-      width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; padding: 18px;
-    }
-    .modal-hd {
-      display: flex; justify-content: space-between; align-items: center;
-      padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
-    }
-    .modal-title { font-size: 1.12rem; font-weight: 700; }
-    .x-btn { background: transparent; color: var(--text-muted); font-size: 1.35rem; padding: 2px 7px; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
-
-    .sub-panel {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; margin-bottom: 12px;
-    }
-    .sub-panel h4 { font-size: 0.88rem; margin-bottom: 8px; color: var(--water-primary); }
-    .sub-panel.actual h4 { color: var(--water-teal); }
-
-    .f-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
-    .f-group label { font-size: 0.84rem; color: var(--text-muted); }
-
-    .member-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-      padding: 11px 12px; margin-bottom: 9px; display: flex; flex-wrap: wrap;
-      justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .type-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 7px 10px; background: var(--card); border: 1px solid var(--border);
-      border-radius: 9px; margin-bottom: 7px; font-size: 0.92rem;
-    }
-
-    .toast {
-      position: fixed; bottom: 16px; right: 16px; background: var(--card-hover);
-      color: var(--text); border: 1px solid var(--water-primary); padding: 10px 14px;
-      border-radius: 10px; font-size: 0.9rem; z-index: 200; opacity: 0;
-      transform: translateY(10px); transition: all 0.22s; pointer-events: none; max-width: 380px;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-  </style>
-</head>
-<body>
-
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand-group">
-        <span class="brand">RunLog</span>
-        <span class="pill" id="userBadge">Chưa đăng nhập</span>
-        <span class="pill" id="modeBadge" style="display:none;">Chế độ Xem</span>
-      </div>
-
-      <div class="toolbar" id="signedInToolbar" style="display:none;">
-        <select id="planSelect" title="Chọn giáo án">
-          <option value="">Đang tải...</option>
-        </select>
-
-        <button class="btn-ghost" id="toggleModeBtn" type="button">Chế độ Sửa</button>
-        <button class="btn-water btn-sm edit-only" id="openNewPlanBtn" type="button">+ Giáo án</button>
-        <button class="btn-ghost btn-sm edit-only" id="openTypesBtn" type="button">Kiểu bài</button>
-        <button class="btn-danger btn-sm edit-only" id="deletePlanBtn" type="button">Xóa giáo án</button>
-        <button class="btn-teal btn-sm admin-only" id="openAdminBtn" type="button">Quản lý thành viên</button>
-        <button class="btn-ghost btn-sm" id="logoutBtn" type="button">Đăng xuất</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <!-- 1. Login / Register Box -->
-    <section class="auth-wrap" id="authSection">
-      <h2 style="margin-bottom:6px; font-size:1.25rem;">Đăng Nhập / Đăng Ký Tài Khoản</h2>
-      <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:14px;">
-        Thành viên mới cần cung cấp đủ <strong>Họ tên, Email, Số điện thoại</strong>. Mật khẩu sẽ được gửi qua email sau khi đăng ký, tài khoản cần được quản trị viên duyệt trước khi sử dụng.
-      </p>
-
-      <div class="auth-tabs">
-        <button type="button" class="btn-water" id="tabLoginBtn">Đăng nhập</button>
-        <button type="button" class="btn-ghost" id="tabRegisterBtn">Đăng ký mới</button>
-      </div>
-
-      <!-- Login Form -->
-      <form id="loginForm">
-        <div class="f-group">
-          <label>Email</label>
-          <input type="email" id="loginEmailInp" required placeholder="name@example.com" />
-        </div>
-        <div class="f-group">
-          <label>Mật khẩu</label>
-          <input type="password" id="loginPassInp" required placeholder="Nhập mật khẩu được cấp qua email" />
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
-          <button type="button" class="btn-ghost btn-sm" id="forgotPassBtn">Quên mật khẩu / Gửi lại mail</button>
-          <button type="submit" class="btn-water">Đăng nhập</button>
-        </div>
-      </form>
-
-      <!-- Register Form -->
-      <form id="registerForm" style="display:none;">
-        <div class="f-group">
-          <label>Họ và tên (*)</label>
-          <input type="text" id="regNameInp" required placeholder="Ví dụ: Nguyễn Văn An" />
-        </div>
-        <div class="f-group">
-          <label>Email (*)</label>
-          <input type="email" id="regEmailInp" required placeholder="banbe@example.com" />
-        </div>
-        <div class="f-group">
-          <label>Số điện thoại (*)</label>
-          <input type="tel" id="regPhoneInp" required pattern="[0-9+\-\s]{8,15}" placeholder="Ví dụ: 0912345678" />
-        </div>
-        <div style="margin-top:12px;">
-          <button type="submit" class="btn-teal" style="width:100%;">Gửi đăng ký & Nhận mật khẩu qua email</button>
-        </div>
-      </form>
-    </section>
-
-    <!-- 2. Pending / Rejected Notice -->
-    <section class="notice-box" id="pendingSection" style="display:none;">
-      <h3 style="color:var(--warn); margin-bottom:8px;">Tài khoản đang chờ quản trị viên duyệt</h3>
-      <p style="color:var(--text-muted); margin-bottom:12px;" id="pendingDetailText">
-        Hồ sơ của bạn đã được ghi nhận. Vui lòng chờ quản trị viên (<strong>duannt.simple@gmail.com</strong>) phê duyệt để bắt đầu tạo và quản lý giáo án.
-      </p>
-      <button type="button" class="btn-ghost" id="pendingLogoutBtn">Đăng xuất</button>
-    </section>
-
-    <!-- 3. Main App -->
-    <div id="appContent" style="display:none;">
-      <div id="emptyState" class="empty-box" style="display:none;">
-        <h3 style="color:var(--text); margin-bottom:6px;">Chưa có giáo án nào</h3>
-        <p style="margin-bottom:14px;">Bật <strong>Chế độ Sửa</strong> và bấm <strong>+ Giáo án</strong> để tạo giáo án cá nhân cho bạn.</p>
-        <button class="btn-water" type="button" id="emptyCreateBtn">+ Tạo giáo án</button>
-      </div>
-
-      <div id="dashboard" style="display:none;">
-        <div class="meta-strip">
-          <div>
-            <strong id="planTitleText"></strong>
-            <span id="planDateText"></span>
-            <span class="plan-goal" id="planGoalText"></span>
-          </div>
-          <span id="syncText" style="color:var(--water-teal);">● Đồng bộ Firestore</span>
-        </div>
-
-        <section class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Tổng Km Giáo Án (TT / KH)</div>
-            <div class="stat-val" id="statAllKm">0 / 0 km</div>
-            <div class="stat-sub" id="statAllPct">0% toàn giáo án</div>
-          </div>
-          <div class="stat-box teal">
-            <div class="stat-label">Km Tuần Này (TT / KH)</div>
-            <div class="stat-val" id="statWeekKm">0 / 0 km</div>
-            <div class="stat-sub" id="statWeekPct">0% kế hoạch tuần</div>
-          </div>
-          <div class="stat-box ok">
-            <div class="stat-label">Số Hoạt Động Đã Chạy</div>
-            <div class="stat-val" id="statRunsAll">0 buổi</div>
-            <div class="stat-sub" id="statRunsWeek">Tuần này: 0 buổi</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Pace Trung Bình Thực Tế</div>
-            <div class="stat-val" id="statPaceAll">--:-- /km</div>
-            <div class="stat-sub" id="statPaceWeek">Tuần này: --:-- /km</div>
-          </div>
-        </section>
-
-        <section class="week-box">
-          <div class="week-header">
-            <span>DANH SÁCH TUẦN</span>
-            <span id="weekRangeText" style="color:var(--water-primary);"></span>
-          </div>
-          <div class="week-list" id="weekList"></div>
-        </section>
-
-        <section class="days-grid" id="daysGrid"></section>
-      </div>
-    </div>
-  </main>
-
-  <!-- Modal: Admin Member Management -->
-  <div class="modal-bg" id="adminModal">
-    <div class="modal">
-      <div class="modal-hd">
-        <div class="modal-title">Quản Lý Thành Viên (Admin: duannt.simple@gmail.com)</div>
-        <button class="x-btn" type="button" data-close="adminModal">&times;</button>
-      </div>
-      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;">
-        Duyệt tài khoản thành viên mới hoặc xóa thành viên vi phạm (hệ thống ghi lý do thông báo khi xóa).
-      </p>
-      <div id="membersList">Đang tải danh sách thành viên...</div>
-    </div>
-  </div>
-
-  <!-- Modal: Create Plan -->
-  <div class="modal-bg" id="newPlanModal">
-    <div class="modal" style="max-width:540px;">
-      <div class="modal-hd">
-        <div class="modal-title">Tạo Giáo Án Mới</div>
-        <button class="x-btn" type="button" data-close="newPlanModal">&times;</button>
-      </div>
-      <form id="newPlanForm">
-        <div class="f-group">
-          <label>Tên giáo án</label>
-          <input type="text" id="planNameInp" placeholder="Ví dụ: Giáo án 15 tuần TPM68" required />
-        </div>
-        <div class="grid-2">
-          <div class="f-group">
-            <label>Ngày bắt đầu (nên chọn Thứ Hai)</label>
-            <input type="date" id="planStartInp" required />
-          </div>
-          <div class="f-group">
-            <label>Số tuần</label>
-            <input type="number" id="planWeeksInp" min="1" max="52" value="15" required />
-          </div>
-        </div>
-        <div class="f-group">
-          <label>Mục tiêu / ghi chú</label>
-          <input type="text" id="planGoalInp" placeholder="Ví dụ: Hoàn thành FM mục tiêu" />
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-          <button type="button" class="btn-ghost" data-close="newPlanModal">Hủy</button>
-          <button type="submit" class="btn-water">Lưu giáo án</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Edit Day -->
-  <div class="modal-bg" id="dayModal">
-    <div class="modal" style="max-width:600px;">
-      <div class="modal-hd">
-        <div>
-          <div class="modal-title" id="dayModalTitle">Chi tiết ngày</div>
-          <div style="font-size:0.82rem; color:var(--text-muted);" id="dayModalSub"></div>
-        </div>
-        <button class="x-btn" type="button" data-close="dayModal">&times;</button>
-      </div>
-      <form id="dayForm">
-        <input type="hidden" id="editDayKey" />
-        <div class="grid-2">
-          <div class="f-group">
-            <label>Kiểu bài chạy</label>
-            <select id="dayTypeSel"></select>
-          </div>
-          <div class="f-group">
-            <label>Nội dung bài tập</label>
-            <input type="text" id="dayTitleInp" placeholder="VD: Easy 12 km + strides" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="sub-panel">
-            <h4>Kế hoạch</h4>
-            <div class="f-group">
-              <label>Cự ly (km)</label>
-              <input type="number" step="0.01" min="0" id="planDistInp" placeholder="0.0" />
-            </div>
-            <div class="f-group">
-              <label>Pace TB (mm:ss)</label>
-              <input type="text" id="planPaceInp" placeholder="5:15" />
-            </div>
-            <div class="f-group">
-              <label>HR TB (bpm)</label>
-              <input type="number" min="40" max="230" id="planHrInp" placeholder="145" />
-            </div>
-          </div>
-
-          <div class="sub-panel actual">
-            <h4>Thực tế</h4>
-            <div class="f-group">
-              <label>Cự ly (km)</label>
-              <input type="number" step="0.01" min="0" id="actualDistInp" placeholder="0.0" />
-            </div>
-            <div class="f-group">
-              <label>Pace TB (mm:ss)</label>
-              <input type="text" id="actualPaceInp" placeholder="5:10" />
-            </div>
-            <div class="f-group">
-              <label>HR TB (bpm)</label>
-              <input type="number" min="40" max="230" id="actualHrInp" placeholder="148" />
-            </div>
-          </div>
-        </div>
-
-        <div class="f-group">
-          <label>Ghi chú / cảm nhận</label>
-          <textarea id="dayNoteInp" rows="2" placeholder="Địa hình, thời tiết, cảm nhận..."></textarea>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
-          <button type="button" class="btn-danger btn-sm" id="clearDayBtn">Xóa dữ liệu ngày</button>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn-ghost" data-close="dayModal">Hủy</button>
-            <button type="submit" class="btn-teal">Cập nhật</button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Workout Types -->
-  <div class="modal-bg" id="typesModal">
-    <div class="modal" style="max-width:460px;">
-      <div class="modal-hd">
-        <div class="modal-title">Kiểu Bài Chạy</div>
-        <button class="x-btn" type="button" data-close="typesModal">&times;</button>
-      </div>
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <input type="text" id="newTypeNameInp" placeholder="Tên kiểu bài mới..." style="flex:1;" />
-        <input type="color" id="newTypeColorInp" value="#38bdf8" style="width:44px; height:38px; padding:2px;" />
-        <button type="button" class="btn-water" id="addTypeBtn">Thêm</button>
-      </div>
-      <div id="typesList"></div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
-      createUserWithEmailAndPassword, sendPasswordResetEmail, signOut
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore, collection, doc, setDoc, getDoc, updateDoc, deleteDoc,
-      onSnapshot, query, where
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const ADMIN_EMAIL = "duannt.simple@gmail.com";
-
-    // Tùy chọn điền thông tin EmailJS nếu muốn gửi mật khẩu tự động qua email
-    const EMAILJS_CONFIG = {
-      publicKey: "",
-      serviceId: "",
-      templateId: ""
-    };
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBYIZ52B6S-JSCjQG0cLJXLuitrV4I8W6E",
-      authDomain: "runlog-b69ce.firebaseapp.com",
-      projectId: "runlog-b69ce",
-      storageBucket: "runlog-b69ce.firebasestorage.app",
-      messagingSenderId: "946297831413",
-      appId: "1:946297831413:web:b51ea6d4606f84484d2abc",
-      measurementId: "G-WN4KGMFGHR"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    const DEFAULT_TYPES = [
-      { id: "easy", name: "Easy", color: "#38bdf8" },
-      { id: "tempo", name: "Tempo", color: "#2dd4bf" },
-      { id: "interval", name: "Interval", color: "#60a5fa" },
-      { id: "long-run", name: "Long Run", color: "#34d399" },
-      { id: "jog", name: "Jog", color: "#67e8f9" },
-      { id: "fartlek", name: "Fartlek", color: "#818cf8" },
-      { id: "rest", name: "Nghỉ", color: "#9bb7d4" }
-    ];
-
-    const DOW = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-
-    const state = {
-      user: null,
-      profile: null,
-      isAdmin: false,
-      isApproved: false,
-      isEditMode: false,
-      plans: [],
-      currentPlanId: "",
-      selectedWeek: 1,
-      workoutTypes: [...DEFAULT_TYPES],
-      unsubPlans: null,
-      unsubMembers: null
-    };
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 3600);
-    }
-
-    function generateTempPassword() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#";
-      let pass = "";
-      for (let i = 0; i < 10; i++) pass += chars[Math.floor(Math.random() * chars.length)];
-      return pass;
-    }
-
-    async function trySendPasswordEmail(toEmail, fullName, tempPassword) {
-      if (!EMAILJS_CONFIG.publicKey || !EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.templateId) {
-        return false;
-      }
-      try {
-        const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            service_id: EMAILJS_CONFIG.serviceId,
-            template_id: EMAILJS_CONFIG.templateId,
-            user_id: EMAILJS_CONFIG.publicKey,
-            template_params: {
-              to_email: toEmail,
-              to_name: fullName,
-              password: tempPassword,
-              app_url: window.location.href
-            }
-          })
-        });
-        return res.ok;
-      } catch {
-        return false;
-      }
-    }
-
-    function parsePaceSec(str) {
-      if (!str) return null;
-      const p = String(str).trim().split(":");
-      if (p.length !== 2) return null;
-      const m = parseInt(p[0], 10);
-      const s = parseInt(p[1], 10);
-      if (isNaN(m) || isNaN(s) || s < 0 || s >= 60) return null;
-      return m * 60 + s;
-    }
-
-    function fmtPace(sec) {
-      if (!sec || sec <= 0 || !isFinite(sec)) return "--:--";
-      const tot = Math.round(sec);
-      const m = Math.floor(tot / 60);
-      const s = tot % 60;
-      return `${m}:${s < 10 ? "0" : ""}${s}`;
-    }
-
-    function addDays(isoDate, deltaDays) {
-      const [y, m, d] = isoDate.split("-").map(Number);
-      const dt = new Date(y, m - 1, d);
-      dt.setDate(dt.getDate() + deltaDays);
-      const yy = dt.getFullYear();
-      const mm = String(dt.getMonth() + 1).padStart(2, "0");
-      const dd = String(dt.getDate()).padStart(2, "0");
-      return { iso: `${yy}-${mm}-${dd}`, view: `${dd}/${mm}/${yy}`, dow: DOW[dt.getDay()] };
-    }
-
-    function compareDay(d) {
-      const pDist = parseFloat(d.planDist) || 0;
-      const aDist = parseFloat(d.actualDist) || 0;
-      const pPace = parsePaceSec(d.planPace);
-      const aPace = parsePaceSec(d.actualPace);
-      const pHr = parseInt(d.planHr, 10) || 0;
-      const aHr = parseInt(d.actualHr, 10) || 0;
-
-      let distHtml = `<span class="badge b-none">--</span>`;
-      if (aDist > 0) {
-        if (pDist > 0) {
-          const diff = +(aDist - pDist).toFixed(2);
-          const pct = Math.round((aDist / pDist) * 100);
-          const cls = diff >= 0 ? "b-ok" : (pct >= 85 ? "b-warn" : "b-err");
-          distHtml = `<span class="badge ${cls}">${diff >= 0 ? "+" : ""}${diff} km (${pct}%)</span>`;
-        } else {
-          distHtml = `<span class="badge b-ok">+${aDist} km</span>`;
-        }
-      }
-
-      let paceHtml = `<span class="badge b-none">--</span>`;
-      if (aPace && pPace) {
-        const diffS = aPace - pPace;
-        if (diffS === 0) paceHtml = `<span class="badge b-ok">Đúng pace</span>`;
-        else if (diffS < 0) paceHtml = `<span class="badge b-ok">Nhanh ${Math.abs(diffS)}s</span>`;
-        else paceHtml = `<span class="badge ${diffS <= 10 ? "b-warn" : "b-err"}">Chậm ${diffS}s</span>`;
-      } else if (aPace) {
-        paceHtml = `<span class="badge b-ok">${d.actualPace}</span>`;
-      }
-
-      let hrHtml = `<span class="badge b-none">--</span>`;
-      if (aHr > 0 && pHr > 0) {
-        const diffH = aHr - pHr;
-        const cls = diffH <= 2 ? "b-ok" : (diffH <= 7 ? "b-warn" : "b-err");
-        hrHtml = `<span class="badge ${cls}">${diffH >= 0 ? "+" : ""}${diffH}</span>`;
-      } else if (aHr > 0) {
-        hrHtml = `<span class="badge b-ok">${aHr}</span>`;
-      }
-
-      return { distHtml, paceHtml, hrHtml };
-    }
-
-    // Auth state listener
-    onAuthStateChanged(auth, async (user) => {
-      if (state.unsubPlans) { state.unsubPlans(); state.unsubPlans = null; }
-      if (state.unsubMembers) { state.unsubMembers(); state.unsubMembers = null; }
-
-      state.user = user;
-      state.profile = null;
-      state.isAdmin = false;
-      state.isApproved = false;
-      state.isEditMode = false;
-      state.plans = [];
-
-      if (!user) {
-        document.body.classList.remove("edit-mode", "is-admin");
-        document.getElementById("userBadge").textContent = "Chưa đăng nhập";
-        document.getElementById("userBadge").className = "pill";
-        document.getElementById("modeBadge").style.display = "none";
-        document.getElementById("signedInToolbar").style.display = "none";
-        document.getElementById("authSection").style.display = "block";
-        document.getElementById("pendingSection").style.display = "none";
-        document.getElementById("appContent").style.display = "none";
-        return;
-      }
-
-      const emailLower = (user.email || "").toLowerCase();
-      const userDocRef = doc(db, "runlog_users", user.uid);
-      let snap = await getDoc(userDocRef);
-
-      if (!snap.exists() && emailLower === ADMIN_EMAIL) {
-        await setDoc(userDocRef, {
-          uid: user.uid,
-          email: ADMIN_EMAIL,
-          fullName: "Quản trị viên RunLog",
-          phone: "",
-          role: "admin",
-          status: "approved",
-          createdAt: Date.now()
-        });
-        snap = await getDoc(userDocRef);
-      }
-
-      state.profile = snap.exists() ? snap.data() : { email: user.email, status: "pending", role: "member" };
-      state.isAdmin = emailLower === ADMIN_EMAIL || state.profile.role === "admin";
-      state.isApproved = state.isAdmin || state.profile.status === "approved";
-
-      document.body.classList.toggle("is-admin", state.isAdmin);
-      document.body.classList.toggle("edit-mode", state.isEditMode);
-
-      const uBadge = document.getElementById("userBadge");
-      uBadge.textContent = state.isAdmin ? `Admin: ${user.email}` : `${state.profile.fullName || user.email}`;
-      uBadge.className = state.isAdmin ? "pill admin" : (state.isApproved ? "pill" : "pill warn");
-
-      if (!state.isApproved) {
-        document.getElementById("signedInToolbar").style.display = "none";
-        document.getElementById("modeBadge").style.display = "none";
-        document.getElementById("authSection").style.display = "none";
-        document.getElementById("pendingSection").style.display = "block";
-        document.getElementById("appContent").style.display = "none";
-        document.getElementById("pendingDetailText").textContent =
-          `Tài khoản (${user.email}) đang ở trạng thái "${state.profile.status || "pending"}". Vui lòng đợi quản trị viên (${ADMIN_EMAIL}) duyệt tài khoản.`;
-        return;
-      }
-
-      document.getElementById("signedInToolbar").style.display = "flex";
-      document.getElementById("modeBadge").style.display = "inline-block";
-      document.getElementById("authSection").style.display = "none";
-      document.getElementById("pendingSection").style.display = "none";
-      document.getElementById("appContent").style.display = "block";
-      applyModeLabel();
-
-      // Load workout types
-      onSnapshot(doc(db, "runlog_meta", "workout_types"), async (tSnap) => {
-        if (tSnap.exists() && Array.isArray(tSnap.data().list) && tSnap.data().list.length) {
-          state.workoutTypes = tSnap.data().list;
-        } else if (state.isAdmin) {
-          await setDoc(doc(db, "runlog_meta", "workout_types"), { list: DEFAULT_TYPES });
-        }
-        renderTypes();
-        renderDashboard();
-      });
-
-      // Load plans of current user
-      const qPlans = query(collection(db, "runlog_plans"), where("ownerUid", "==", user.uid));
-      state.unsubPlans = onSnapshot(qPlans, (pSnap) => {
-        state.plans = [];
-        pSnap.forEach(d => state.plans.push({ id: d.id, ...d.data() }));
-        state.plans.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
-        const savedKey = `runlog_plan_${user.uid}`;
-        const savedId = localStorage.getItem(savedKey);
-        if (state.plans.length > 0) {
-          state.currentPlanId = state.plans.some(p => p.id === savedId) ? savedId : state.plans[0].id;
-          localStorage.setItem(savedKey, state.currentPlanId);
-        } else {
-          state.currentPlanId = "";
-        }
-        renderPlanSelect();
-        renderDashboard();
-      });
-
-      // If admin, subscribe to members list
-      if (state.isAdmin) {
-        state.unsubMembers = onSnapshot(collection(db, "runlog_users"), (mSnap) => {
-          const list = [];
-          mSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
-          renderMembers(list);
-        });
-      }
-    });
-
-    function applyModeLabel() {
-      document.body.classList.toggle("edit-mode", state.isEditMode);
-      const mBadge = document.getElementById("modeBadge");
-      const tBtn = document.getElementById("toggleModeBtn");
-      if (state.isEditMode) {
-        mBadge.textContent = "Chế độ Sửa";
-        mBadge.className = "pill warn";
-        tBtn.textContent = "Xong / Xem";
-        tBtn.classList.add("active-mode");
-      } else {
-        mBadge.textContent = "Chế độ Xem";
-        mBadge.className = "pill";
-        tBtn.textContent = "Chế độ Sửa";
-        tBtn.classList.remove("active-mode");
-      }
-      renderDashboard();
-    }
-
-    function renderMembers(members) {
-      const wrap = document.getElementById("membersList");
-      wrap.innerHTML = "";
-      if (!members.length) {
-        wrap.innerHTML = `<p style="color:var(--text-muted);">Chưa có thành viên nào.</p>`;
-        return;
-      }
-      members.forEach(m => {
-        const isSelfAdmin = (m.email || "").toLowerCase() === ADMIN_EMAIL;
-        const card = document.createElement("div");
-        card.className = "member-card";
-        card.innerHTML = `
-          <div>
-            <div><strong>${m.fullName || "(Chưa rõ tên)"}</strong> • <span style="color:var(--water-primary);">${m.email}</span></div>
-            <div style="font-size:0.85rem; color:var(--text-muted);">SĐT: ${m.phone || "N/A"} | Trạng thái: <strong>${m.status || "pending"}</strong></div>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            ${m.status !== "approved" ? `<button type="button" class="btn-teal btn-sm" data-approve="${m.id}">Duyệt</button>` : ""}
-            ${!isSelfAdmin ? `<button type="button" class="btn-danger btn-sm" data-kick="${m.id}" data-email="${m.email}">Xóa & Thông báo</button>` : ""}
-          </div>
-        `;
-        wrap.appendChild(card);
-      });
-
-      wrap.querySelectorAll("[data-approve]").forEach(b => {
-        b.addEventListener("click", async () => {
-          await updateDoc(doc(db, "runlog_users", b.dataset.approve), {
-            status: "approved",
-            approvedAt: Date.now()
-          });
-          toast("Đã duyệt thành viên");
-        });
-      });
-
-      wrap.querySelectorAll("[data-kick]").forEach(b => {
-        b.addEventListener("click", async () => {
-          const uid = b.dataset.kick;
-          const email = b.dataset.email;
-          const reason = prompt(`Nhập lý do thông báo khi xóa thành viên ${email}:`, "Vi phạm quy định cộng đồng RunLog");
-          if (reason === null) return;
-          await deleteDoc(doc(db, "runlog_users", uid));
-          alert(`Đã xóa hồ sơ thành viên ${email}.\nNội dung thông báo trước khi xóa: "${reason}"`);
-          toast(`Đã xóa thành viên ${email}`);
-        });
-      });
-    }
-
-    function getPlan() {
-      return state.plans.find(p => p.id === state.currentPlanId) || null;
-    }
-
-    function renderPlanSelect() {
-      const sel = document.getElementById("planSelect");
-      sel.innerHTML = "";
-      if (!state.plans.length) {
-        sel.innerHTML = `<option value="">-- Chưa có giáo án --</option>`;
-        return;
-      }
-      state.plans.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = `${p.name} (${p.weeks}w)`;
-        if (p.id === state.currentPlanId) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    function renderTypes() {
-      const wrap = document.getElementById("typesList");
-      wrap.innerHTML = "";
-      state.workoutTypes.forEach((t, idx) => {
-        const div = document.createElement("div");
-        div.className = "type-item";
-        div.innerHTML = `
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span style="width:12px; height:12px; border-radius:50%; background:${t.color}; display:inline-block;"></span>
-            <strong>${t.name}</strong>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <button type="button" class="btn-ghost btn-sm" data-edit-t="${idx}">Sửa</button>
-            <button type="button" class="btn-danger btn-sm" data-del-t="${idx}">Xóa</button>
-          </div>
-        `;
-        wrap.appendChild(div);
-      });
-
-      wrap.querySelectorAll("[data-edit-t]").forEach(b => {
-        b.addEventListener("click", async () => {
-          const i = Number(b.dataset.editT);
-          const next = prompt("Tên mới:", state.workoutTypes[i].name);
-          if (!next || !next.trim()) return;
-          state.workoutTypes[i].name = next.trim();
-          await setDoc(doc(db, "runlog_meta", "workout_types"), { list: state.workoutTypes });
-          toast("Đã sửa kiểu bài");
-        });
-      });
-
-      wrap.querySelectorAll("[data-del-t]").forEach(b => {
-        b.addEventListener("click", async () => {
-          const i = Number(b.dataset.delT);
-          if (state.workoutTypes.length <= 1) return alert("Cần giữ tối thiểu 1 kiểu bài.");
-          if (!confirm(`Xóa "${state.workoutTypes[i].name}"?`)) return;
-          state.workoutTypes.splice(i, 1);
-          await setDoc(doc(db, "runlog_meta", "workout_types"), { list: state.workoutTypes });
-          toast("Đã xóa kiểu bài");
-        });
-      });
-    }
-
-    function renderDashboard() {
-      const plan = getPlan();
-      const empty = document.getElementById("emptyState");
-      const dash = document.getElementById("dashboard");
-
-      if (!plan) {
-        empty.style.display = "block";
-        dash.style.display = "none";
-        return;
-      }
-
-      empty.style.display = "none";
-      dash.style.display = "block";
-
-      if (state.selectedWeek < 1 || state.selectedWeek > plan.weeks) state.selectedWeek = 1;
-
-      const days = plan.days || {};
-      let allPlanKm = 0, allActKm = 0, allRuns = 0, allSecW = 0, allDistP = 0;
-      let wkPlanKm = 0, wkActKm = 0, wkRuns = 0, wkSecW = 0, wkDistP = 0;
-
-      for (let i = 0; i < plan.weeks * 7; i++) {
-        const w = Math.floor(i / 7) + 1;
-        const key = `w${w}_d${(i % 7) + 1}`;
-        const item = days[key] || {};
-        const pKm = parseFloat(item.planDist) || 0;
-        const aKm = parseFloat(item.actualDist) || 0;
-        const pSec = parsePaceSec(item.actualPace);
-
-        allPlanKm += pKm;
-        allActKm += aKm;
-        if (aKm > 0) {
-          allRuns++;
-          if (pSec) { allSecW += aKm * pSec; allDistP += aKm; }
-        }
-        if (w === state.selectedWeek) {
-          wkPlanKm += pKm;
-          wkActKm += aKm;
-          if (aKm > 0) {
-            wkRuns++;
-            if (pSec) { wkSecW += aKm * pSec; wkDistP += aKm; }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RunLog — Nhật Ký & Giáo Án Chạy Bộ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            ios: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"SF Pro Display"',
+              '"SF Pro Text"',
+              'system-ui',
+              'sans-serif'
+            ]
           }
         }
       }
-
-      document.getElementById("planTitleText").textContent = plan.name;
-      document.getElementById("planDateText").textContent = ` • Từ ${plan.startDate} (${plan.weeks} tuần)`;
-      document.getElementById("planGoalText").textContent = plan.goal ? ` — ${plan.goal}` : "";
-
-      document.getElementById("statAllKm").textContent = `${allActKm.toFixed(1)} / ${allPlanKm.toFixed(1)} km`;
-      document.getElementById("statAllPct").textContent = `${allPlanKm > 0 ? Math.round((allActKm / allPlanKm) * 100) : 0}% toàn giáo án`;
-
-      document.getElementById("statWeekKm").textContent = `${wkActKm.toFixed(1)} / ${wkPlanKm.toFixed(1)} km`;
-      document.getElementById("statWeekPct").textContent = `${wkPlanKm > 0 ? Math.round((wkActKm / wkPlanKm) * 100) : 0}% Tuần ${state.selectedWeek}`;
-
-      document.getElementById("statRunsAll").textContent = `${allRuns} buổi`;
-      document.getElementById("statRunsWeek").textContent = `Tuần ${state.selectedWeek}: ${wkRuns} buổi`;
-
-      document.getElementById("statPaceAll").textContent = `${fmtPace(allDistP > 0 ? allSecW / allDistP : 0)} /km`;
-      document.getElementById("statPaceWeek").textContent = `Tuần ${state.selectedWeek}: ${fmtPace(wkDistP > 0 ? wkSecW / wkDistP : 0)} /km`;
-
-      const weekList = document.getElementById("weekList");
-      weekList.innerHTML = "";
-      for (let w = 1; w <= plan.weeks; w++) {
-        let wKm = 0;
-        for (let d = 1; d <= 7; d++) wKm += parseFloat((days[`w${w}_d${d}`] || {}).actualDist) || 0;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `week-btn ${w === state.selectedWeek ? "active" : ""}`;
-        btn.innerHTML = `<div class="week-btn-t">Tuần ${w}</div><div class="week-btn-s">${wKm > 0 ? wKm.toFixed(1) + " km" : "0 km"}</div>`;
-        btn.addEventListener("click", () => { state.selectedWeek = w; renderDashboard(); });
-        weekList.appendChild(btn);
-      }
-
-      const startOff = (state.selectedWeek - 1) * 7;
-      const dStart = addDays(plan.startDate, startOff);
-      const dEnd = addDays(plan.startDate, startOff + 6);
-      document.getElementById("weekRangeText").textContent = `Tuần ${state.selectedWeek}: ${dStart.view} - ${dEnd.view}`;
-
-      const grid = document.getElementById("daysGrid");
-      grid.innerHTML = "";
-      for (let d = 1; d <= 7; d++) {
-        const dt = addDays(plan.startDate, startOff + (d - 1));
-        const key = `w${state.selectedWeek}_d${d}`;
-        const item = days[key] || {};
-        const tObj = state.workoutTypes.find(t => t.id === item.typeId) || state.workoutTypes[0];
-        const cmp = compareDay(item);
-        const done = (parseFloat(item.actualDist) || 0) > 0;
-
-        const ymd = dt.iso.replace(/-/g, "");
-        const gTitle = encodeURIComponent(`[RunLog] ${tObj.name}${item.title ? ": " + item.title : ""}`);
-        const gDet = encodeURIComponent(
-          `${plan.name} - Tuần ${state.selectedWeek}\n` +
-          `KH: ${item.planDist || 0} km | Pace ${item.planPace || "--:--"} | HR ${item.planHr || "--"}\n` +
-          `${item.note || ""}`
-        );
-        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${gTitle}&dates=${ymd}T053000/${ymd}T070000&details=${gDet}`;
-
-        const card = document.createElement("article");
-        card.className = `day-card ${done ? "done" : ""}`;
-        card.innerHTML = `
-          <div style="display:flex; flex-direction:column; gap:8px;">
-            <div class="day-top">
-              <div class="day-title-wrap">
-                <span class="day-dow">${dt.dow}</span>
-                <span class="day-date">${dt.view}</span>
-              </div>
-              <span class="type-tag" style="color:${tObj.color}; background:${tObj.color}18; border-color:${tObj.color}4d;">${tObj.name}</span>
-            </div>
-
-            ${item.title ? `<div class="workout-name">${item.title}</div>` : ""}
-
-            <table class="tbl">
-              <thead>
-                <tr>
-                  <th>Mục</th>
-                  <th>KH</th>
-                  <th>TT</th>
-                  <th>Chênh lệch</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="lbl">Cự ly</td>
-                  <td class="val">${item.planDist ? item.planDist + " km" : "--"}</td>
-                  <td class="val val-actual">${item.actualDist ? item.actualDist + " km" : "--"}</td>
-                  <td>${cmp.distHtml}</td>
-                </tr>
-                <tr>
-                  <td class="lbl">Pace TB</td>
-                  <td class="val">${item.planPace || "--:--"}</td>
-                  <td class="val val-actual">${item.actualPace || "--:--"}</td>
-                  <td>${cmp.paceHtml}</td>
-                </tr>
-                <tr>
-                  <td class="lbl">HR TB</td>
-                  <td class="val">${item.planHr ? item.planHr : "--"}</td>
-                  <td class="val val-actual">${item.actualHr ? item.actualHr : "--"}</td>
-                  <td>${cmp.hrHtml}</td>
-                </tr>
-              </tbody>
-            </table>
-
-            ${item.note ? `<div class="day-note">${item.note}</div>` : ""}
-          </div>
-
-          <div class="day-bottom">
-            <div class="cal-group">
-              <a href="${gUrl}" target="_blank" rel="noopener" style="text-decoration:none;">
-                <button type="button" class="btn-ghost btn-sm">+ Lịch Google</button>
-              </a>
-              <button type="button" class="btn-ghost btn-sm" data-ics="${key}">.ics</button>
-            </div>
-            <button type="button" class="btn-water btn-sm edit-only" data-edit="${key}">Sửa / Cập nhật</button>
-          </div>
-        `;
-
-        const editBtn = card.querySelector(`[data-edit="${key}"]`);
-        if (editBtn) editBtn.addEventListener("click", () => openDayEdit(key, dt, item));
-
-        card.querySelector(`[data-ics="${key}"]`).addEventListener("click", () => {
-          const ics = [
-            "BEGIN:VCALENDAR", "VERSION:2.0", "BEGIN:VEVENT",
-            `DTSTART:${ymd}T053000`, `DTEND:${ymd}T070000`,
-            `SUMMARY:[RunLog] ${tObj.name}${item.title ? ": " + item.title : ""}`,
-            `DESCRIPTION:KH ${item.planDist || 0} km | Pace ${item.planPace || "--:--"} | ${(item.note || "").replace(/\n/g, "\\n")}`,
-            "END:VEVENT", "END:VCALENDAR"
-          ].join("\r\n");
-          const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = `RunLog_${dt.iso}.ics`;
-          a.click();
-          URL.revokeObjectURL(url);
-          toast("Đã tải file .ics");
-        });
-
-        grid.appendChild(card);
-      }
+    };
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    :root {
+      --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
 
-    function openDayEdit(key, dt, item) {
-      document.getElementById("editDayKey").value = key;
-      document.getElementById("dayModalTitle").textContent = `${dt.dow} (${dt.view})`;
-      document.getElementById("dayModalSub").textContent = `${getPlan().name} — Tuần ${state.selectedWeek}`;
+    * {
+      font-family: var(--font-ios);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-      const sel = document.getElementById("dayTypeSel");
-      sel.innerHTML = "";
-      state.workoutTypes.forEach(t => {
-        const o = document.createElement("option");
-        o.value = t.id;
-        o.textContent = t.name;
-        if (t.id === (item.typeId || state.workoutTypes[0].id)) o.selected = true;
-        sel.appendChild(o);
+    .tabular-nums {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    /* Chế độ Tối (mặc định - tone xanh ngọc/biển sâu chuyên nghiệp) */
+    html.dark body {
+      background: radial-gradient(circle at 15% 0%, #0b2538 0%, #06121e 55%, #040b12 100%);
+      color: #f1f5f9;
+    }
+
+    /* Chế độ Sáng (nền trắng sáng, độ tương phản cao trên iPhone) */
+    html:not(.dark) body {
+      background: linear-gradient(180deg, #f4f8fb 0%, #eef5f9 100%);
+      color: #0f172a;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(14, 165, 233, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <script>
+    (function initThemeEarly() {
+      const saved = localStorage.getItem('runlog_theme');
+      const isDark = saved ? saved === 'dark' : true;
+      document.documentElement.classList.toggle('dark', isDark);
+    })();
+  </script>
+
+  <!-- Màn hình Đăng Nhập / Đăng Ký -->
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-sky-500/25 bg-white dark:bg-[#091b2c]/95 shadow-xl p-6 sm:p-7 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 font-bold text-base">R</span>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">RunLog</h1>
+          </div>
+          <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            Thành viên mới đăng ký bằng <strong>Họ tên</strong>, <strong>Email</strong> và <strong>Số điện thoại</strong>. Mật khẩu cấp tự động và cần Quản trị viên duyệt trước khi sử dụng.
+          </p>
+        </div>
+        <button id="authThemeBtn" type="button" onclick="toggleTheme()"
+          class="shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">
+          <span id="authThemeLabel">Sáng</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 dark:bg-slate-900/90 p-1 border border-slate-200/80 dark:border-slate-800">
+        <button id="tabLoginBtn" type="button" onclick="switchAuthTab('login')"
+          class="py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition">
+          Đăng nhập
+        </button>
+        <button id="tabRegisterBtn" type="button" onclick="switchAuthTab('register')"
+          class="py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+          Đăng ký mới
+        </button>
+      </div>
+
+      <!-- Form Đăng nhập -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Email</label>
+          <input id="loginEmail" type="email" required placeholder="duannt.simple@gmail.com"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Mật khẩu</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div id="authNotice" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed"></div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="handleForgotPassword()"
+            class="text-xs font-medium text-sky-600 dark:text-sky-400 hover:underline">
+            Quên mật khẩu / Gửi lại mail
+          </button>
+          <button type="submit" id="loginSubmitBtn"
+            class="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition">
+            Đăng nhập
+          </button>
+        </div>
+      </form>
+
+      <!-- Form Đăng ký mới -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Họ và tên</label>
+          <input id="regFullName" type="text" required placeholder="Nguyễn Tiến Duẩn"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Email</label>
+          <input id="regEmail" type="email" required placeholder="name@example.com"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Số điện thoại</label>
+          <input id="regPhone" type="tel" required placeholder="0915978898"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </div>
+        <div id="regNotice" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed"></div>
+        <button type="submit" id="regSubmitBtn"
+          class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 text-sm font-semibold text-white shadow-sm transition">
+          Gửi đăng ký & Cấp mật khẩu
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ứng dụng chính -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
+    <!-- Thanh điều hướng trên cùng -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/90 dark:border-sky-500/20 bg-white/95 dark:bg-[#071624]/95 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">RunLog</span>
+          <span id="roleBadge"
+            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            Đang tải...
+          </span>
+          <button id="modeViewBtn" type="button" onclick="setEditMode(false)"
+            class="rounded-lg px-2.5 py-1 text-xs font-semibold transition border">
+            Chế độ Xem
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <select id="planSelect" onchange="handleSelectPlan(this.value)"
+            class="max-w-[180px] sm:max-w-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="">-- Chưa có giáo án --</option>
+          </select>
+
+          <button id="modeEditBtn" type="button" onclick="setEditMode(true)"
+            class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold transition border">
+            Chế độ Sửa
+          </button>
+
+          <button type="button" onclick="toggleTheme()"
+            class="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition"
+            title="Chuyển đổi giao diện Tối / Sáng">
+            <span id="themeIcon">☀️</span>
+            <span id="themeText">Sáng</span>
+          </button>
+
+          <button id="adminUsersBtn" type="button" onclick="openUsersModal()"
+            class="hidden rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white transition">
+            Quản lý thành viên
+          </button>
+
+          <button type="button" onclick="handleLogout()"
+            class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-rose-500/10 hover:border-rose-500/40 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+      <!-- Thông tin giáo án & thanh công cụ sửa -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 px-4 py-3.5 shadow-sm">
+        <div id="planHeaderInfo" class="space-y-0.5">
+          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa chọn giáo án</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Tạo giáo án mới để bắt đầu theo dõi kế hoạch và thực tế</div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="syncStatusBadge"
+            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-3 py-1 text-xs font-medium">
+            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+            Đồng bộ Firestore
+          </span>
+          <div id="editToolbar" class="hidden flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openPlanModal()"
+              class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white transition">
+              + Giáo án mới
+            </button>
+            <button type="button" onclick="openEditPlanModal()"
+              class="rounded-lg border border-sky-500/40 bg-sky-500/10 hover:bg-sky-500/20 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 transition">
+              Sửa giáo án
+            </button>
+            <button type="button" onclick="openWorkoutTypesModal()"
+              class="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">
+              Loại buổi chạy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Khối thống kê tổng quan -->
+      <section id="statsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Tổng Km Giáo Án (TT / KH)</div>
+          <div id="statTotalKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0.0 / 0.0 km</div>
+          <div id="statTotalPct" class="mt-0.5 text-xs font-medium text-sky-600 dark:text-sky-400 tabular-nums">0% toàn giáo án</div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Km Tuần Này (TT / KH)</div>
+          <div id="statWeekKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0.0 / 0.0 km</div>
+          <div id="statWeekPct" class="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">0% tuần hiện tại</div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Số Hoạt Động Đã Chạy</div>
+          <div id="statSessionCount" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0 buổi</div>
+          <div id="statWeekSessions" class="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">Tuần này: 0 buổi</div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Pace Trung Bình Thực Tế</div>
+          <div id="statAvgPace" class="mt-1 text-lg sm:text-2xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">--:-- /km</div>
+          <div id="statWeekPace" class="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">Tuần này: --:-- /km</div>
+        </div>
+      </section>
+
+      <!-- Danh sách tuần -->
+      <section class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Danh sách tuần</span>
+          <span id="weekDateRange" class="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums"></span>
+        </div>
+        <div id="weeksBar" class="flex items-center gap-2 overflow-x-auto custom-scroll pb-1"></div>
+      </section>
+
+      <!-- Lưới 7 ngày trong tuần -->
+      <section id="daysContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+
+      <!-- Trạng thái trống -->
+      <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-sky-500/30 bg-white/80 dark:bg-[#091b2c]/70 p-10 text-center space-y-3">
+        <div class="text-lg font-bold text-slate-900 dark:text-white">Chưa có giáo án nào</div>
+        <p class="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
+          Bật <strong>Chế độ Sửa</strong> và bấm <strong>+ Giáo án mới</strong> để tạo giáo án chạy bộ cá nhân của bạn.
+        </p>
+        <button type="button" onclick="setEditMode(true); openPlanModal();"
+          class="inline-flex items-center rounded-xl bg-sky-600 hover:bg-sky-500 px-4 py-2 text-sm font-semibold text-white transition">
+          + Tạo giáo án
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Sửa Buổi Chạy Trong Ngày -->
+  <div id="dayModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="dayModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Cập nhật buổi chạy</h3>
+          <p id="dayModalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 tabular-nums"></p>
+        </div>
+        <button type="button" onclick="closeDayModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <form id="dayForm" onsubmit="saveDayWorkout(event)" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Loại buổi tập</label>
+            <select id="dayTypeSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tiêu đề buổi tập</label>
+            <input id="dayTitleInput" type="text" placeholder="Ví dụ: Easy 10km hoặc Long Run 20km"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5 bg-slate-50/70 dark:bg-slate-900/50">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Kế hoạch (KH)</div>
+            <div>
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly KH (km)</label>
+              <input id="planKmInput" type="number" step="0.01" min="0" placeholder="0"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Pace mục tiêu (mm:ss)</label>
+              <input id="planPaceInput" type="text" placeholder="5:30"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhịp tim mục tiêu (bpm)</label>
+              <input id="planHrInput" type="number" min="0" placeholder="135"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5 bg-emerald-500/5">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Thực tế (TT)</div>
+            <div>
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly thực tế (km)</label>
+              <input id="actualKmInput" type="number" step="0.01" min="0" placeholder="0"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Pace thực tế (mm:ss)</label>
+              <input id="actualPaceInput" type="text" placeholder="5:20"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhịp tim TB thực tế (bpm)</label>
+              <input id="actualHrInput" type="number" min="0" placeholder="132"
+                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ghi chú buổi chạy</label>
+          <textarea id="dayNoteInput" rows="2" placeholder="Cảm giác cơ thể, thời tiết, địa điểm chạy..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeDayModal()"
+            class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+            Hủy
+          </button>
+          <button type="submit"
+            class="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2 text-xs sm:text-sm font-semibold text-white">
+            Lưu buổi chạy
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tạo / Sửa Giáo Án -->
+  <div id="planModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="planModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Tạo giáo án mới</h3>
+        <button type="button" onclick="closePlanModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <form id="planForm" onsubmit="savePlan(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tên giáo án</label>
+          <input id="planNameInput" type="text" required placeholder="Tiền Phong Marathon 68 (15w)"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ngày bắt đầu (Thứ Hai)</label>
+            <input id="planStartDateInput" type="date" required
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm tabular-nums text-slate-900 dark:text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Số tuần</label>
+            <input id="planWeeksInput" type="number" min="1" max="52" required value="15"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm tabular-nums text-slate-900 dark:text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mục tiêu giáo án</label>
+          <input id="planGoalInput" type="text" placeholder="Ví dụ: Sub 3:15 - 3:20 Full Marathon"
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closePlanModal()" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold">Hủy</button>
+          <button type="submit" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2 text-sm font-semibold text-white">Lưu giáo án</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Quản lý loại buổi chạy -->
+  <div id="typesModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">Loại buổi chạy</h3>
+        <button type="button" onclick="closeWorkoutTypesModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500">✕</button>
+      </div>
+      <div id="typesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
+      <form onsubmit="addWorkoutType(event)" class="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <input id="newTypeName" type="text" required placeholder="Tên loại mới (vd: Threshold)"
+          class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+        <input id="newTypeColor" type="color" value="#0ea5e9" class="h-10 w-12 rounded-lg cursor-pointer bg-transparent" />
+        <button type="submit" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-3.5 py-2 text-sm font-semibold text-white">Thêm</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Quản lý thành viên (Admin) -->
+  <div id="usersModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Quản lý thành viên</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Duyệt tài khoản mới hoặc xóa thành viên kèm lý do</p>
+        </div>
+        <button type="button" onclick="closeUsersModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500">✕</button>
+      </div>
+      <div id="usersListContainer" class="overflow-y-auto custom-scroll space-y-2.5 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_EMAIL = "duannt.simple@gmail.com";
+
+    // Cấu hình Firebase dự án runlog-b69ce
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-PLACEHOLDER-RUNLOG",
+      authDomain: "runlog-b69ce.firebaseapp.com",
+      projectId: "runlog-b69ce",
+      storageBucket: "runlog-b69ce.appspot.com",
+      messagingSenderId: "000000000000",
+      appId: "1:000000000000:web:runlogb69ce"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const DEFAULT_WORKOUT_TYPES = [
+      { id: "easy", name: "Easy", color: "#0284c7" },
+      { id: "tempo", name: "Tempo", color: "#d97706" },
+      { id: "interval", name: "Interval", color: "#e11d48" },
+      { id: "long-run", name: "Long Run", color: "#4f46e5" },
+      { id: "jog", name: "Giãn cơ, bổ trợ", color: "#0d9488" },
+      { id: "fartlek", name: "Fartlek", color: "#db2777" }
+    ];
+
+    const DAY_NAMES = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
+
+    let currentUser = null;
+    let currentUserProfile = null;
+    let isEditMode = false;
+    let plans = [];
+    let activePlanId = "";
+    let activeWeekIndex = 0;
+    let workoutTypes = [...DEFAULT_WORKOUT_TYPES];
+    let editingDayKey = null;
+    let editingPlanId = null;
+
+    function syncThemeButtons() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const icon = isDark ? "☀️" : "🌙";
+      const label = isDark ? "Sáng" : "Tối";
+
+      const themeIcon = document.getElementById("themeIcon");
+      const themeText = document.getElementById("themeText");
+      const authThemeLabel = document.getElementById("authThemeLabel");
+
+      if (themeIcon) themeIcon.textContent = icon;
+      if (themeText) themeText.textContent = label;
+      if (authThemeLabel) authThemeLabel.textContent = label;
+    }
+
+    function toggleTheme() {
+      const isDarkNow = document.documentElement.classList.contains("dark");
+      const nextDark = !isDarkNow;
+      document.documentElement.classList.toggle("dark", nextDark);
+      localStorage.setItem("runlog_theme", nextDark ? "dark" : "light");
+      syncThemeButtons();
+      renderPlanView();
+    }
+
+    syncThemeButtons();
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+
+      const loginBtn = document.getElementById("tabLoginBtn");
+      const regBtn = document.getElementById("tabRegisterBtn");
+      if (isLogin) {
+        loginBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition";
+        regBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+      } else {
+        regBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold bg-sky-600 text-white shadow-sm transition";
+        loginBtn.className = "py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+      }
+      hideAuthNotices();
+    }
+
+    function hideAuthNotices() {
+      ["authNotice", "regNotice"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add("hidden");
+          el.textContent = "";
+        }
       });
-
-      document.getElementById("dayTitleInp").value = item.title || "";
-      document.getElementById("planDistInp").value = item.planDist || "";
-      document.getElementById("planPaceInp").value = item.planPace || "";
-      document.getElementById("planHrInp").value = item.planHr || "";
-      document.getElementById("actualDistInp").value = item.actualDist || "";
-      document.getElementById("actualPaceInp").value = item.actualPace || "";
-      document.getElementById("actualHrInp").value = item.actualHr || "";
-      document.getElementById("dayNoteInp").value = item.note || "";
-      document.getElementById("dayModal").classList.add("open");
     }
 
-    // Auth Tabs & Forms
-    document.getElementById("tabLoginBtn").addEventListener("click", () => {
-      document.getElementById("loginForm").style.display = "block";
-      document.getElementById("registerForm").style.display = "none";
-      document.getElementById("tabLoginBtn").className = "btn-water";
-      document.getElementById("tabRegisterBtn").className = "btn-ghost";
-    });
+    function showNotice(elementId, message, type = "info") {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.classList.remove("hidden");
+      const styles = {
+        info: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/30",
+        success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30",
+        error: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30"
+      };
+      el.className = `rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${styles[type] || styles.info}`;
+      el.textContent = message;
+    }
 
-    document.getElementById("tabRegisterBtn").addEventListener("click", () => {
-      document.getElementById("loginForm").style.display = "none";
-      document.getElementById("registerForm").style.display = "block";
-      document.getElementById("tabRegisterBtn").className = "btn-teal";
-      document.getElementById("tabLoginBtn").className = "btn-ghost";
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmailInp").value.trim();
-      const pass = document.getElementById("loginPassInp").value;
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        toast("Đăng nhập thành công");
-      } catch (err) {
-        alert("Đăng nhập thất bại: " + err.message);
+    function generateRandomPassword(length = 10) {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#";
+      let pass = "";
+      for (let i = 0; i < length; i++) {
+        pass += chars.charAt(Math.floor(Math.random() * chars.length));
       }
-    });
+      return pass;
+    }
 
-    document.getElementById("forgotPassBtn").addEventListener("click", async () => {
-      const email = document.getElementById("loginEmailInp").value.trim();
-      if (!email) return alert("Vui lòng nhập email ở ô Email trước.");
-      try {
-        await sendPasswordResetEmail(auth, email);
-        alert(`Đã gửi liên kết đặt lại / cấp mật khẩu qua email tới ${email}.`);
-      } catch (err) {
-        alert("Không gửi được email: " + err.message);
-      }
-    });
-
-    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+    async function handleLogin(e) {
       e.preventDefault();
-      const fullName = document.getElementById("regNameInp").value.trim();
-      const email = document.getElementById("regEmailInp").value.trim().toLowerCase();
-      const phone = document.getElementById("regPhoneInp").value.trim();
-      if (!fullName || !email || !phone) return alert("Vui lòng điền đủ Họ tên, Email và Số điện thoại.");
-
-      const tempPass = generateTempPassword();
+      hideAuthNotices();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang vào...";
       try {
-        const cred = await createUserWithEmailAndPassword(auth, email, tempPass);
-        const isAdminAccount = email === ADMIN_EMAIL;
+        await auth.signInWithEmailAndPassword(email, password);
+      } catch (err) {
+        showNotice("authNotice", `Không thể đăng nhập: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Đăng nhập";
+      }
+    }
 
-        await setDoc(doc(db, "runlog_users", cred.user.uid), {
-          uid: cred.user.uid,
+    async function handleForgotPassword() {
+      hideAuthNotices();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      if (!email) {
+        showNotice("authNotice", "Vui lòng nhập email trước khi bấm gửi lại mail đặt mật khẩu.", "info");
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showNotice("authNotice", `Đã gửi email đặt lại mật khẩu tới ${email}. Vui lòng kiểm tra hộp thư (cả mục Spam).`, "success");
+      } catch (err) {
+        showNotice("authNotice", `Lỗi gửi mail: ${err.message}`, "error");
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      hideAuthNotices();
+      const fullName = document.getElementById("regFullName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const btn = document.getElementById("regSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang xử lý...";
+
+      const tempPassword = generateRandomPassword(10);
+      const isAdminAccount = email === ADMIN_EMAIL;
+
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, tempPassword);
+        const uid = cred.user.uid;
+        await cred.user.updateProfile({ displayName: fullName });
+
+        await db.collection("runlog_users").doc(uid).set({
+          uid,
           fullName,
           email,
           phone,
@@ -1223,141 +614,774 @@
           createdAt: Date.now()
         });
 
-        const sent = await trySendPasswordEmail(email, fullName, tempPass);
-        try { await sendPasswordResetEmail(auth, email); } catch {}
+        await auth.sendPasswordResetEmail(email);
 
-        if (sent) {
-          alert(`Đăng ký thành công!\nMật khẩu tạm đã gửi tới ${email}.\nTài khoản đang chờ quản trị viên (${ADMIN_EMAIL}) duyệt.`);
+        if (isAdminAccount) {
+          showNotice(
+            "regNotice",
+            `Kích hoạt tài khoản Admin thành công! Mật khẩu khởi tạo tạm thời: ${tempPassword} (đồng thời đã gửi mail đặt lại mật khẩu tới ${email}).`,
+            "success"
+          );
         } else {
-          alert(
-            `Đăng ký thành công!\nMật khẩu khởi tạo của tài khoản là: ${tempPass}\n` +
-            `(Hệ thống cũng đã kích hoạt gửi mail đặt lại mật khẩu tới ${email}).\n` +
-            `Tài khoản hiện ở trạng thái CHỜ DUYỆT — vui lòng liên hệ quản trị viên ${ADMIN_EMAIL} để duyệt.`
+          await auth.signOut();
+          showNotice(
+            "regNotice",
+            `Đăng ký thành công cho ${email}. Mật khẩu khởi tạo: ${tempPassword}. Tài khoản đang chờ Quản trị viên duyệt trước khi đăng nhập.`,
+            "info"
           );
         }
-        document.getElementById("registerForm").reset();
       } catch (err) {
-        alert("Lỗi đăng ký: " + err.message);
+        showNotice("regNotice", `Đăng ký không thành công: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi đăng ký & Cấp mật khẩu";
       }
-    });
+    }
 
-    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
-    document.getElementById("pendingLogoutBtn").addEventListener("click", () => signOut(auth));
+    async function handleLogout() {
+      await auth.signOut();
+    }
 
-    // App Actions
-    document.getElementById("toggleModeBtn").addEventListener("click", () => {
-      state.isEditMode = !state.isEditMode;
-      applyModeLabel();
-    });
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        currentUser = null;
+        currentUserProfile = null;
+        document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+        return;
+      }
 
-    document.getElementById("openAdminBtn").addEventListener("click", () => {
-      document.getElementById("adminModal").classList.add("open");
-    });
+      const isAdminEmail = (user.email || "").toLowerCase() === ADMIN_EMAIL;
+      const userRef = db.collection("runlog_users").doc(user.uid);
+      let snap = await userRef.get();
 
-    document.getElementById("emptyCreateBtn").addEventListener("click", () => {
-      state.isEditMode = true;
-      applyModeLabel();
-      document.getElementById("planStartInp").value = new Date().toISOString().split("T")[0];
-      document.getElementById("newPlanModal").classList.add("open");
-    });
+      if (!snap.exists && isAdminEmail) {
+        await userRef.set({
+          uid: user.uid,
+          fullName: user.displayName || "Nguyễn Tiến Duẩn",
+          email: ADMIN_EMAIL,
+          phone: "",
+          role: "admin",
+          status: "approved",
+          createdAt: Date.now()
+        });
+        snap = await userRef.get();
+      }
 
-    document.querySelectorAll("[data-close]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById(btn.dataset.close).classList.remove("open");
-      });
-    });
+      const profile = snap.exists ? snap.data() : null;
+      if (!profile || (!isAdminEmail && profile.status !== "approved")) {
+        const reasonText = profile && profile.rejectReason ? ` Lý do: ${profile.rejectReason}` : "";
+        await auth.signOut();
+        document.getElementById("appScreen").classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+        switchAuthTab("login");
+        showNotice(
+          "authNotice",
+          `Tài khoản ${user.email} chưa được duyệt hoặc đã bị khóa.${reasonText}`,
+          "error"
+        );
+        return;
+      }
 
-    document.getElementById("openNewPlanBtn").addEventListener("click", () => {
-      document.getElementById("planStartInp").value = new Date().toISOString().split("T")[0];
-      document.getElementById("newPlanModal").classList.add("open");
-    });
-
-    document.getElementById("openTypesBtn").addEventListener("click", () => {
-      document.getElementById("typesModal").classList.add("open");
-    });
-
-    document.getElementById("planSelect").addEventListener("change", (e) => {
-      state.currentPlanId = e.target.value;
-      state.selectedWeek = 1;
-      if (state.user) localStorage.setItem(`runlog_plan_${state.user.uid}`, state.currentPlanId);
-      renderDashboard();
-    });
-
-    document.getElementById("newPlanForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!state.user || !state.isApproved) return;
-      const name = document.getElementById("planNameInp").value.trim();
-      const startDate = document.getElementById("planStartInp").value;
-      const weeks = parseInt(document.getElementById("planWeeksInp").value, 10) || 15;
-      const goal = document.getElementById("planGoalInp").value.trim();
-      if (!name || !startDate) return;
-
-      const id = "plan_" + Date.now();
-      await setDoc(doc(db, "runlog_plans", id), {
-        ownerUid: state.user.uid,
-        ownerEmail: state.user.email,
-        name, startDate, weeks, goal, days: {}, createdAt: Date.now()
-      });
-
-      state.currentPlanId = id;
-      state.selectedWeek = 1;
-      localStorage.setItem(`runlog_plan_${state.user.uid}`, id);
-      document.getElementById("newPlanForm").reset();
-      document.getElementById("newPlanModal").classList.remove("open");
-      toast(`Đã tạo "${name}"`);
-    });
-
-    document.getElementById("deletePlanBtn").addEventListener("click", async () => {
-      const plan = getPlan();
-      if (!plan) return;
-      if (!confirm(`Xóa giáo án "${plan.name}"?`)) return;
-      await deleteDoc(doc(db, "runlog_plans", plan.id));
-      toast("Đã xóa giáo án");
-    });
-
-    document.getElementById("dayForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const plan = getPlan();
-      if (!plan) return;
-      const key = document.getElementById("editDayKey").value;
-      const nextDays = { ...(plan.days || {}) };
-      nextDays[key] = {
-        typeId: document.getElementById("dayTypeSel").value,
-        title: document.getElementById("dayTitleInp").value.trim(),
-        planDist: document.getElementById("planDistInp").value.trim(),
-        planPace: document.getElementById("planPaceInp").value.trim(),
-        planHr: document.getElementById("planHrInp").value.trim(),
-        actualDist: document.getElementById("actualDistInp").value.trim(),
-        actualPace: document.getElementById("actualPaceInp").value.trim(),
-        actualHr: document.getElementById("actualHrInp").value.trim(),
-        note: document.getElementById("dayNoteInp").value.trim()
+      currentUser = user;
+      currentUserProfile = {
+        ...profile,
+        role: isAdminEmail ? "admin" : (profile.role || "member")
       };
-      await setDoc(doc(db, "runlog_plans", plan.id), { ...plan, days: nextDays });
-      document.getElementById("dayModal").classList.remove("open");
-      toast("Đã cập nhật");
+
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appScreen").classList.remove("hidden");
+
+      const badge = document.getElementById("roleBadge");
+      const adminBtn = document.getElementById("adminUsersBtn");
+      if (currentUserProfile.role === "admin") {
+        badge.textContent = `Admin: ${currentUser.email}`;
+        adminBtn.classList.remove("hidden");
+      } else {
+        badge.textContent = `${currentUserProfile.fullName || currentUser.email}`;
+        adminBtn.classList.add("hidden");
+      }
+
+      setEditMode(false);
+      await loadWorkoutTypes();
+      await loadUserPlans();
     });
 
-    document.getElementById("clearDayBtn").addEventListener("click", async () => {
-      const plan = getPlan();
+    function setEditMode(edit) {
+      isEditMode = !!edit;
+      const viewBtn = document.getElementById("modeViewBtn");
+      const editBtn = document.getElementById("modeEditBtn");
+      const toolbar = document.getElementById("editToolbar");
+
+      if (isEditMode) {
+        editBtn.className = "rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 border border-amber-400 transition";
+        viewBtn.className = "rounded-lg px-2.5 py-1 text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        toolbar.classList.remove("hidden");
+      } else {
+        viewBtn.className = "rounded-lg px-2.5 py-1 text-xs font-semibold bg-sky-600 text-white border border-sky-500 transition";
+        editBtn.className = "rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        toolbar.classList.add("hidden");
+      }
+
+      renderPlanView();
+    }
+
+    async function loadWorkoutTypes() {
+      try {
+        const doc = await db.collection("runlog_meta").doc("workout_types").get();
+        if (doc.exists && Array.isArray(doc.data().list) && doc.data().list.length) {
+          workoutTypes = doc.data().list;
+        } else if (currentUserProfile && currentUserProfile.role === "admin") {
+          await db.collection("runlog_meta").doc("workout_types").set({ list: DEFAULT_WORKOUT_TYPES });
+          workoutTypes = [...DEFAULT_WORKOUT_TYPES];
+        }
+      } catch (_) {
+        workoutTypes = [...DEFAULT_WORKOUT_TYPES];
+      }
+    }
+
+    async function loadUserPlans() {
+      if (!currentUser) return;
+      const colRef = db.collection("runlog_plans");
+      let snap;
+      if (currentUserProfile.role === "admin") {
+        snap = await colRef.get();
+      } else {
+        snap = await colRef.where("ownerUid", "==", currentUser.uid).get();
+      }
+
+      plans = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      plans.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const select = document.getElementById("planSelect");
+      select.innerHTML = "";
+
+      if (!plans.length) {
+        activePlanId = "";
+        select.innerHTML = `<option value="">-- Chưa có giáo án --</option>`;
+        renderPlanView();
+        return;
+      }
+
+      plans.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name || "Giáo án chạy bộ";
+        select.appendChild(opt);
+      });
+
+      if (!activePlanId || !plans.some(p => p.id === activePlanId)) {
+        activePlanId = plans[0].id;
+      }
+      select.value = activePlanId;
+      activeWeekIndex = 0;
+      renderPlanView();
+    }
+
+    function handleSelectPlan(id) {
+      activePlanId = id;
+      activeWeekIndex = 0;
+      renderPlanView();
+    }
+
+    function getActivePlan() {
+      return plans.find(p => p.id === activePlanId) || null;
+    }
+
+    function formatDateVN(isoDateStr) {
+      if (!isoDateStr) return "";
+      const parts = isoDateStr.split("-");
+      if (parts.length !== 3) return isoDateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function addDaysToISO(startISO, offsetDays) {
+      const [y, m, d] = startISO.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
+      const yy = dt.getUTCFullYear();
+      const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getUTCDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function paceToSec(paceStr) {
+      if (!paceStr || typeof paceStr !== "string") return null;
+      const clean = paceStr.trim();
+      const match = clean.match(/^(\d{1,2}):([0-5]\d)$/);
+      if (!match) return null;
+      return Number(match[1]) * 60 + Number(match[2]);
+    }
+
+    function secToPace(sec) {
+      if (!sec || !isFinite(sec) || sec <= 0) return "--:--";
+      const rounded = Math.round(sec);
+      const m = Math.floor(rounded / 60);
+      const s = rounded % 60;
+      return `${m}:${String(s).padStart(2, "0")}`;
+    }
+
+    function getDayData(plan, weekIdx, dayIdx) {
+      const key = `w${weekIdx}_d${dayIdx}`;
+      return (plan.days && plan.days[key]) ? { key, ...plan.days[key] } : { key };
+    }
+
+    function renderPlanView() {
+      const plan = getActivePlan();
+      const emptyEl = document.getElementById("emptyState");
+      const daysContainer = document.getElementById("daysContainer");
+
+      if (!plan) {
+        document.getElementById("planHeaderInfo").innerHTML = `
+          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa có giáo án</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Tạo giáo án mới để bắt đầu theo dõi</div>
+        `;
+        document.getElementById("statTotalKm").textContent = "0.0 / 0.0 km";
+        document.getElementById("statTotalPct").textContent = "0% toàn giáo án";
+        document.getElementById("statWeekKm").textContent = "0.0 / 0.0 km";
+        document.getElementById("statWeekPct").textContent = "0% tuần hiện tại";
+        document.getElementById("statSessionCount").textContent = "0 buổi";
+        document.getElementById("statWeekSessions").textContent = "Tuần này: 0 buổi";
+        document.getElementById("statAvgPace").textContent = "--:-- /km";
+        document.getElementById("statWeekPace").textContent = "Tuần này: --:-- /km";
+        document.getElementById("weeksBar").innerHTML = "";
+        document.getElementById("weekDateRange").textContent = "";
+        daysContainer.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      const totalWeeks = Number(plan.weeks) || 1;
+      if (activeWeekIndex >= totalWeeks) activeWeekIndex = 0;
+
+      document.getElementById("planHeaderInfo").innerHTML = `
+        <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+          ${escapeHtml(plan.name)} · Từ ${formatDateVN(plan.startDate)} (${totalWeeks} tuần)
+        </div>
+        <div class="text-xs text-slate-600 dark:text-slate-300">
+          ${escapeHtml(plan.goal || "Giáo án luyện tập cá nhân")}
+        </div>
+      `;
+
+      // Tính thống kê toàn giáo án và từng tuần
+      let totalPlanKm = 0;
+      let totalActualKm = 0;
+      let totalSessions = 0;
+      let weightedPaceSecSum = 0;
+      let weightedPaceKmSum = 0;
+
+      const weekSummaries = [];
+
+      for (let w = 0; w < totalWeeks; w++) {
+        let wPlanKm = 0;
+        let wActualKm = 0;
+        let wSessions = 0;
+        let wPaceSecSum = 0;
+        let wPaceKmSum = 0;
+
+        for (let d = 0; d < 7; d++) {
+          const item = getDayData(plan, w, d);
+          const pKm = parseFloat(item.planKm) || 0;
+          const aKm = parseFloat(item.actualKm) || 0;
+          const pSec = paceToSec(item.actualPace);
+
+          wPlanKm += pKm;
+          wActualKm += aKm;
+          if (aKm > 0) {
+            wSessions += 1;
+            if (pSec) {
+              wPaceSecSum += pSec * aKm;
+              wPaceKmSum += aKm;
+            }
+          }
+        }
+
+        totalPlanKm += wPlanKm;
+        totalActualKm += wActualKm;
+        totalSessions += wSessions;
+        weightedPaceSecSum += wPaceSecSum;
+        weightedPaceKmSum += wPaceKmSum;
+
+        weekSummaries.push({
+          weekIndex: w,
+          actualKm: wActualKm,
+          planKm: wPlanKm,
+          sessions: wSessions,
+          avgPace: wPaceKmSum > 0 ? secToPace(wPaceSecSum / wPaceKmSum) : "--:--"
+        });
+      }
+
+      const totalPct = totalPlanKm > 0 ? Math.round((totalActualKm / totalPlanKm) * 100) : 0;
+      const curW = weekSummaries[activeWeekIndex] || { actualKm: 0, planKm: 0, sessions: 0, avgPace: "--:--" };
+      const curWPct = curW.planKm > 0 ? Math.round((curW.actualKm / curW.planKm) * 100) : 0;
+      const overallPace = weightedPaceKmSum > 0 ? secToPace(weightedPaceSecSum / weightedPaceKmSum) : "--:--";
+
+      document.getElementById("statTotalKm").textContent = `${totalActualKm.toFixed(1)} / ${totalPlanKm.toFixed(1)} km`;
+      document.getElementById("statTotalPct").textContent = `${totalPct}% toàn giáo án`;
+
+      document.getElementById("statWeekKm").textContent = `${curW.actualKm.toFixed(1)} / ${curW.planKm.toFixed(1)} km`;
+      document.getElementById("statWeekPct").textContent = `${curWPct}% Tuần ${activeWeekIndex + 1}`;
+
+      document.getElementById("statSessionCount").textContent = `${totalSessions} buổi`;
+      document.getElementById("statWeekSessions").textContent = `Tuần ${activeWeekIndex + 1}: ${curW.sessions} buổi`;
+
+      document.getElementById("statAvgPace").textContent = `${overallPace} /km`;
+      document.getElementById("statWeekPace").textContent = `Tuần ${activeWeekIndex + 1}: ${curW.avgPace} /km`;
+
+      // Render thanh chọn tuần
+      const weeksBar = document.getElementById("weeksBar");
+      weeksBar.innerHTML = "";
+      weekSummaries.forEach((ws, idx) => {
+        const isSelected = idx === activeWeekIndex;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => {
+          activeWeekIndex = idx;
+          renderPlanView();
+        };
+        btn.className = isSelected
+          ? "shrink-0 rounded-xl bg-sky-600 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition tabular-nums"
+          : "shrink-0 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/70 hover:border-sky-400 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition tabular-nums";
+        btn.innerHTML = `Tuần ${idx + 1} <span class="opacity-85 font-normal">${ws.actualKm.toFixed(1)} km</span>`;
+        weeksBar.appendChild(btn);
+      });
+
+      const weekStartISO = addDaysToISO(plan.startDate, activeWeekIndex * 7);
+      const weekEndISO = addDaysToISO(plan.startDate, activeWeekIndex * 7 + 6);
+      document.getElementById("weekDateRange").textContent =
+        `Tuần ${activeWeekIndex + 1}: ${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)}`;
+
+      // Render 7 thẻ ngày
+      daysContainer.innerHTML = "";
+      for (let d = 0; d < 7; d++) {
+        const dayISO = addDaysToISO(plan.startDate, activeWeekIndex * 7 + d);
+        const data = getDayData(plan, activeWeekIndex, d);
+        const typeObj = workoutTypes.find(t => t.id === data.typeId) || workoutTypes[0] || { name: "Easy", color: "#0284c7" };
+
+        const pKm = parseFloat(data.planKm);
+        const aKm = parseFloat(data.actualKm);
+        const hasPKm = !isNaN(pKm) && pKm > 0;
+        const hasAKm = !isNaN(aKm) && aKm > 0;
+
+        let kmDiffText = "—";
+        let kmDiffClass = "text-slate-400";
+        if (hasAKm && hasPKm) {
+          const diff = aKm - pKm;
+          const pct = Math.round((aKm / pKm) * 100);
+          const sign = diff >= 0 ? "+" : "";
+          kmDiffText = `${sign}${diff.toFixed(2)} km (${pct}%)`;
+          kmDiffClass = diff >= 0
+            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+            : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+        } else if (hasAKm) {
+          kmDiffText = `+${aKm.toFixed(2)} km`;
+          kmDiffClass = "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
+        }
+
+        const pPaceSec = paceToSec(data.planPace);
+        const aPaceSec = paceToSec(data.actualPace);
+        let paceDiffText = "—";
+        let paceDiffClass = "text-slate-400";
+        if (pPaceSec && aPaceSec) {
+          const delta = pPaceSec - aPaceSec; // dương = chạy nhanh hơn mục tiêu
+          if (delta >= 0) {
+            paceDiffText = `Nhanh ${delta}s`;
+            paceDiffClass = "bg-sky-500/15 text-sky-700 dark:text-sky-300";
+          } else {
+            paceDiffText = `Chậm ${Math.abs(delta)}s`;
+            paceDiffClass = "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+          }
+        }
+
+        const pHr = parseInt(data.planHr, 10);
+        const aHr = parseInt(data.actualHr, 10);
+        let hrDiffText = "—";
+        let hrDiffClass = "text-slate-400";
+        if (!isNaN(pHr) && !isNaN(aHr)) {
+          const diffHr = aHr - pHr;
+          hrDiffText = `${diffHr >= 0 ? "+" : ""}${diffHr}`;
+          hrDiffClass = Math.abs(diffHr) <= 5
+            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+            : "bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+        }
+
+        const card = document.createElement("div");
+        card.className = `rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 shadow-sm flex flex-col justify-between gap-3 ${
+          isEditMode ? "cursor-pointer hover:border-sky-400 transition" : ""
+        }`;
+        if (isEditMode) {
+          card.onclick = () => openDayModal(activeWeekIndex, d, dayISO);
+        }
+
+        card.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-bold text-slate-900 dark:text-white tabular-nums">
+                ${DAY_NAMES[d]} <span class="font-medium text-slate-500 dark:text-slate-400">${formatDateVN(dayISO)}</span>
+              </div>
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white" style="background-color: ${typeObj.color}">
+                ${escapeHtml(typeObj.name)}
+              </span>
+            </div>
+
+            <div class="text-sm font-semibold text-slate-800 dark:text-slate-100">
+              ${escapeHtml(data.title || "Chưa đặt tên buổi tập")}
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs tabular-nums border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                    <th class="py-1 text-left font-semibold">Mục</th>
+                    <th class="py-1 text-right font-semibold">KH</th>
+                    <th class="py-1 text-right font-semibold">TT</th>
+                    <th class="py-1 text-right font-semibold">Chênh lệch</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                  <tr>
+                    <td class="py-1.5 text-slate-600 dark:text-slate-300">Cự ly</td>
+                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${hasPKm ? `${pKm} km` : "—"}</td>
+                    <td class="py-1.5 text-right font-bold text-slate-900 dark:text-white">${hasAKm ? `${aKm} km` : "—"}</td>
+                    <td class="py-1.5 text-right">
+                      <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${kmDiffClass}">${kmDiffText}</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 text-slate-600 dark:text-slate-300">Pace TB</td>
+                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${data.planPace || "--:--"}</td>
+                    <td class="py-1.5 text-right font-bold text-sky-600 dark:text-sky-400">${data.actualPace || "--:--"}</td>
+                    <td class="py-1.5 text-right">
+                      <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${paceDiffClass}">${paceDiffText}</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 text-slate-600 dark:text-slate-300">HR TB</td>
+                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${!isNaN(pHr) ? pHr : "—"}</td>
+                    <td class="py-1.5 text-right font-bold text-emerald-600 dark:text-emerald-400">${!isNaN(aHr) ? aHr : "—"}</td>
+                    <td class="py-1.5 text-right">
+                      <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${hrDiffClass}">${hrDiffText}</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            ${data.note ? `
+              <div class="rounded-lg bg-slate-100 dark:bg-slate-900/90 px-3 py-2 text-xs text-slate-600 dark:text-slate-300 border-l-2 border-sky-500">
+                ${escapeHtml(data.note)}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs" onclick="event.stopPropagation()">
+            <a href="${buildGoogleCalendarUrl(plan, data, dayISO, DAY_NAMES[d], typeObj.name)}" target="_blank" rel="noopener"
+              class="font-semibold text-sky-600 dark:text-sky-400 hover:underline">
+              + Lịch Google
+            </a>
+            <button type="button" onclick="downloadDayIcs(event, '${dayISO}', '${escapeJs(data.title || typeObj.name)}', '${escapeJs(data.note || "")}')"
+              class="font-semibold text-slate-600 dark:text-slate-300 hover:text-sky-500">
+              .ics
+            </button>
+          </div>
+        `;
+
+        daysContainer.appendChild(card);
+      }
+    }
+
+    function buildGoogleCalendarUrl(plan, dayData, dayISO, dayLabel, typeName) {
+      const compactDate = dayISO.replace(/-/g, "");
+      const title = encodeURIComponent(`[RunLog] ${dayData.title || typeName} (${dayLabel})`);
+      const details = encodeURIComponent(
+        `Giáo án: ${plan.name}\nCự ly TT/KH: ${dayData.actualKm || 0} / ${dayData.planKm || 0} km\nPace TT: ${dayData.actualPace || "--:--"}\nGhi chú: ${dayData.note || ""}`
+      );
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${compactDate}/${compactDate}&details=${details}`;
+    }
+
+    function downloadDayIcs(ev, dayISO, title, note) {
+      ev.stopPropagation();
+      const dt = dayISO.replace(/-/g, "");
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//RunLog//VN",
+        "BEGIN:VEVENT",
+        `DTSTART;VALUE=DATE:${dt}`,
+        `DTEND;VALUE=DATE:${dt}`,
+        `SUMMARY:${title.replace(/\r?\n/g, " ")}`,
+        `DESCRIPTION:${note.replace(/\r?\n/g, " ")}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `runlog-${dayISO}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function openDayModal(weekIdx, dayIdx, dayISO) {
+      const plan = getActivePlan();
       if (!plan) return;
-      const key = document.getElementById("editDayKey").value;
-      const nextDays = { ...(plan.days || {}) };
-      delete nextDays[key];
-      await setDoc(doc(db, "runlog_plans", plan.id), { ...plan, days: nextDays });
-      document.getElementById("dayModal").classList.remove("open");
-      toast("Đã xóa dữ liệu ngày");
-    });
+      const data = getDayData(plan, weekIdx, dayIdx);
+      editingDayKey = data.key;
 
-    document.getElementById("addTypeBtn").addEventListener("click", async () => {
-      const name = document.getElementById("newTypeNameInp").value.trim();
-      const color = document.getElementById("newTypeColorInp").value;
+      document.getElementById("dayModalTitle").textContent = `${DAY_NAMES[dayIdx]} · Tuần ${weekIdx + 1}`;
+      document.getElementById("dayModalSubtitle").textContent = `Ngày ${formatDateVN(dayISO)} · Giáo án: ${plan.name}`;
+
+      const sel = document.getElementById("dayTypeSelect");
+      sel.innerHTML = "";
+      workoutTypes.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.name;
+        sel.appendChild(opt);
+      });
+      sel.value = data.typeId || (workoutTypes[0] ? workoutTypes[0].id : "easy");
+
+      document.getElementById("dayTitleInput").value = data.title || "";
+      document.getElementById("planKmInput").value = data.planKm ?? "";
+      document.getElementById("planPaceInput").value = data.planPace || "";
+      document.getElementById("planHrInput").value = data.planHr ?? "";
+      document.getElementById("actualKmInput").value = data.actualKm ?? "";
+      document.getElementById("actualPaceInput").value = data.actualPace || "";
+      document.getElementById("actualHrInput").value = data.actualHr ?? "";
+      document.getElementById("dayNoteInput").value = data.note || "";
+
+      document.getElementById("dayModal").classList.remove("hidden");
+    }
+
+    function closeDayModal() {
+      editingDayKey = null;
+      document.getElementById("dayModal").classList.add("hidden");
+    }
+
+    async function saveDayWorkout(e) {
+      e.preventDefault();
+      const plan = getActivePlan();
+      if (!plan || !editingDayKey) return;
+
+      const updatedDay = {
+        typeId: document.getElementById("dayTypeSelect").value,
+        title: document.getElementById("dayTitleInput").value.trim(),
+        planKm: document.getElementById("planKmInput").value,
+        planPace: document.getElementById("planPaceInput").value.trim(),
+        planHr: document.getElementById("planHrInput").value,
+        actualKm: document.getElementById("actualKmInput").value,
+        actualPace: document.getElementById("actualPaceInput").value.trim(),
+        actualHr: document.getElementById("actualHrInput").value,
+        note: document.getElementById("dayNoteInput").value.trim()
+      };
+
+      const nextDays = { ...(plan.days || {}), [editingDayKey]: updatedDay };
+      await db.collection("runlog_plans").doc(plan.id).update({
+        days: nextDays,
+        updatedAt: Date.now()
+      });
+
+      plan.days = nextDays;
+      closeDayModal();
+      renderPlanView();
+    }
+
+    function openPlanModal() {
+      editingPlanId = null;
+      document.getElementById("planModalTitle").textContent = "Tạo giáo án mới";
+      document.getElementById("planNameInput").value = "";
+      document.getElementById("planStartDateInput").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("planWeeksInput").value = "12";
+      document.getElementById("planGoalInput").value = "";
+      document.getElementById("planModal").classList.remove("hidden");
+    }
+
+    function openEditPlanModal() {
+      const plan = getActivePlan();
+      if (!plan) return;
+      editingPlanId = plan.id;
+      document.getElementById("planModalTitle").textContent = "Chỉnh sửa giáo án";
+      document.getElementById("planNameInput").value = plan.name || "";
+      document.getElementById("planStartDateInput").value = plan.startDate || "";
+      document.getElementById("planWeeksInput").value = plan.weeks || 12;
+      document.getElementById("planGoalInput").value = plan.goal || "";
+      document.getElementById("planModal").classList.remove("hidden");
+    }
+
+    function closePlanModal() {
+      editingPlanId = null;
+      document.getElementById("planModal").classList.add("hidden");
+    }
+
+    async function savePlan(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+      const name = document.getElementById("planNameInput").value.trim();
+      const startDate = document.getElementById("planStartDateInput").value;
+      const weeks = Math.max(1, Math.min(52, parseInt(document.getElementById("planWeeksInput").value, 10) || 12));
+      const goal = document.getElementById("planGoalInput").value.trim();
+
+      if (editingPlanId) {
+        await db.collection("runlog_plans").doc(editingPlanId).update({
+          name,
+          startDate,
+          weeks,
+          goal,
+          updatedAt: Date.now()
+        });
+      } else {
+        const ref = await db.collection("runlog_plans").add({
+          name,
+          startDate,
+          weeks,
+          goal,
+          days: {},
+          ownerUid: currentUser.uid,
+          ownerEmail: currentUser.email,
+          createdAt: Date.now()
+        });
+        activePlanId = ref.id;
+      }
+
+      closePlanModal();
+      await loadUserPlans();
+    }
+
+    function openWorkoutTypesModal() {
+      renderTypesList();
+      document.getElementById("typesModal").classList.remove("hidden");
+    }
+
+    function closeWorkoutTypesModal() {
+      document.getElementById("typesModal").classList.add("hidden");
+    }
+
+    function renderTypesList() {
+      const box = document.getElementById("typesList");
+      box.innerHTML = "";
+      workoutTypes.forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm";
+        row.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="h-3.5 w-3.5 rounded-full" style="background:${t.color}"></span>
+            <span class="font-semibold text-slate-900 dark:text-white">${escapeHtml(t.name)}</span>
+          </div>
+          <button type="button" onclick="removeWorkoutType(${idx})" class="text-xs text-rose-500 hover:underline">Xóa</button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    async function addWorkoutType(e) {
+      e.preventDefault();
+      const name = document.getElementById("newTypeName").value.trim();
+      const color = document.getElementById("newTypeColor").value;
       if (!name) return;
-      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3);
-      state.workoutTypes.push({ id, name, color });
-      await setDoc(doc(db, "runlog_meta", "workout_types"), { list: state.workoutTypes });
-      document.getElementById("newTypeNameInp").value = "";
-      toast(`Đã thêm "${name}"`);
-    });
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
+      workoutTypes.push({ id, name, color });
+      await db.collection("runlog_meta").doc("workout_types").set({ list: workoutTypes });
+      document.getElementById("newTypeName").value = "";
+      renderTypesList();
+      renderPlanView();
+    }
+
+    async function removeWorkoutType(idx) {
+      if (workoutTypes.length <= 1) return;
+      workoutTypes.splice(idx, 1);
+      await db.collection("runlog_meta").doc("workout_types").set({ list: workoutTypes });
+      renderTypesList();
+      renderPlanView();
+    }
+
+    async function openUsersModal() {
+      if (!currentUserProfile || currentUserProfile.role !== "admin") return;
+      document.getElementById("usersModal").classList.remove("hidden");
+      await renderUsersList();
+    }
+
+    function closeUsersModal() {
+      document.getElementById("usersModal").classList.add("hidden");
+    }
+
+    async function renderUsersList() {
+      const box = document.getElementById("usersListContainer");
+      box.innerHTML = `<div class="text-sm text-slate-500">Đang tải danh sách thành viên...</div>`;
+      const snap = await db.collection("runlog_users").get();
+      const users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      box.innerHTML = "";
+      users.forEach(u => {
+        const isSelfAdmin = (u.email || "").toLowerCase() === ADMIN_EMAIL;
+        const statusColor = u.status === "approved"
+          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+          : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
+
+        const item = document.createElement("div");
+        item.className = "rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+        item.innerHTML = `
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-sm text-slate-900 dark:text-white">${escapeHtml(u.fullName || "Thành viên")}</span>
+              <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusColor}">${escapeHtml(u.status || "pending")}</span>
+              ${u.role === "admin" ? `<span class="rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 px-2 py-0.5 text-[11px] font-semibold">Admin</span>` : ""}
+            </div>
+            <div class="text-xs text-slate-600 dark:text-slate-300 tabular-nums">
+              ${escapeHtml(u.email)} · SĐT: ${escapeHtml(u.phone || "—")}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            ${u.status !== "approved" && !isSelfAdmin ? `
+              <button type="button" onclick="approveMember('${u.id}')"
+                class="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-white">
+                Duyệt
+              </button>
+            ` : ""}
+            ${!isSelfAdmin ? `
+              <button type="button" onclick="rejectOrDeleteMember('${u.id}', '${escapeJs(u.email)}')"
+                class="rounded-lg bg-rose-600 hover:bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white">
+                Xóa / Từ chối
+              </button>
+            ` : ""}
+          </div>
+        `;
+        box.appendChild(item);
+      });
+    }
+
+    async function approveMember(userId) {
+      await db.collection("runlog_users").doc(userId).update({
+        status: "approved",
+        rejectReason: "",
+        approvedAt: Date.now()
+      });
+      await renderUsersList();
+    }
+
+    async function rejectOrDeleteMember(userId, email) {
+      const reason = prompt(`Nhập lý do xóa / từ chối thành viên ${email}:`);
+      if (reason === null) return;
+      await db.collection("runlog_users").doc(userId).update({
+        status: "rejected",
+        rejectReason: reason.trim() || "Không đạt điều kiện phê duyệt",
+        rejectedAt: Date.now()
+      });
+      await renderUsersList();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
   </script>
 </body>
 </html>
