@@ -3,77 +3,425 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RunLog — Theo Dõi Tập Luyện & Ghi Chú</title>
+  <title>RunLog Pro — Quản Lý Giáo Án & Nhật Ký Chạy Bộ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --card: #161f33;
+      --card-hover: #1c2740;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --border: #334155;
+      --accent-glow: rgba(56, 189, 248, 0.18);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --border: #26334d;
+      --radius: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
-    .container { max-width: 900px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
-    h1 { font-size: 1.35rem; }
-    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
-    select, input, textarea, button {
-      background: var(--card); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 12px; font-size: 0.95rem;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; padding-bottom: 60px; }
+
+    /* Top Navbar */
+    .navbar {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+      padding: 14px 24px;
     }
-    button { background: var(--accent); color: #0f172a; font-weight: 600; border: none; cursor: pointer; }
-    button:hover { opacity: 0.9; }
-    .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; }
-    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .panel h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--accent); }
-    .form-group { display: flex; flex-direction: column; gap: 10px; }
-    textarea { min-height: 90px; resize: vertical; }
-    .item { padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: rgba(15, 23, 42, 0.5); }
-    .item-title { font-weight: 600; margin-bottom: 4px; }
-    .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
-    .btn-del { background: transparent; color: #f87171; border: 1px solid #ef4444; padding: 4px 8px; font-size: 0.8rem; }
+    .nav-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+    .brand-badge {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #090d16; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 800;
+    }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    /* Controls */
+    select, input, textarea {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 12px; font-size: 0.9rem; transition: all 0.2s;
+    }
+    select:focus, input:focus, textarea:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    button {
+      border-radius: 10px; padding: 9px 14px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--card-hover); border-color: #3b4f75; }
+    .btn-success { background: var(--green); color: #052e16; font-weight: 700; }
+    .btn-danger { background: var(--red-bg); color: var(--red); border-color: rgba(244, 63, 94, 0.3); }
+    .btn-danger:hover { background: var(--red); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+
+    /* Dashboard Stats */
+    .stats-section-title {
+      font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted);
+      margin-bottom: 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px 18px; position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: ""; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--accent);
+    }
+    .stat-card.green::before { background: var(--green); }
+    .stat-card.amber::before { background: var(--amber); }
+    .stat-label { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
+    .stat-value { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
+    .stat-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+    /* Week Selector Strip */
+    .week-strip-wrapper {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; margin-bottom: 24px;
+    }
+    .week-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+    }
+    .week-strip::-webkit-scrollbar { height: 6px; }
+    .week-strip::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+    .week-pill {
+      flex: 0 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; cursor: pointer; text-align: left; transition: all 0.2s; min-width: 120px;
+    }
+    .week-pill:hover { border-color: var(--accent); }
+    .week-pill.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.15));
+      border-color: var(--accent); box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+    }
+    .week-pill-title { font-weight: 700; font-size: 0.92rem; color: var(--text); }
+    .week-pill-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Day Cards Grid */
+    .days-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 18px;
+    }
+    @media (max-width: 480px) { .days-grid { grid-template-columns: 1fr; } }
+
+    .day-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .day-card:hover { border-color: #3b4f75; transform: translateY(-2px); }
+    .day-card.completed { border-color: rgba(16, 185, 129, 0.45); }
+
+    .day-header {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .day-name { font-weight: 700; font-size: 1.05rem; }
+    .day-date { font-size: 0.82rem; color: var(--text-muted); }
+    .type-badge {
+      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* Plan vs Actual Table inside card */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; margin-bottom: 12px; }
+    .compare-table th {
+      text-align: left; color: var(--text-muted); font-weight: 600; font-size: 0.76rem;
+      text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .compare-table td { padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .metric-label { color: var(--text-muted); font-weight: 500; }
+    .metric-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    .delta-pill {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;
+    }
+    .delta-good { background: var(--green-bg); color: var(--green); }
+    .delta-warn { background: var(--amber-bg); color: var(--amber); }
+    .delta-bad { background: var(--red-bg); color: var(--red); }
+    .delta-neutral { background: rgba(148, 163, 184, 0.12); color: var(--text-muted); }
+
+    .day-note {
+      font-size: 0.84rem; color: #cbd5e1; background: rgba(9, 13, 22, 0.5);
+      padding: 10px 12px; border-radius: 9px; margin-bottom: 14px; white-space: pre-line;
+    }
+
+    .day-footer {
+      display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .cal-links { display: flex; gap: 6px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 7, 15, 0.78); backdrop-filter: blur(6px);
+      display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; padding: 22px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .modal-title { font-size: 1.15rem; font-weight: 700; }
+    .close-btn { background: transparent; color: var(--text-muted); font-size: 1.3rem; padding: 4px 8px; }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .form-grid-2 { grid-template-columns: 1fr; } }
+
+    .box-section {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .box-section h4 { font-size: 0.88rem; color: var(--accent); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .box-section.actual h4 { color: var(--green); }
+
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+
+    /* Workout Types List */
+    .type-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px;
+    }
+    .empty-state {
+      text-align: center; padding: 60px 20px; background: var(--card); border: 1px dashed var(--border);
+      border-radius: var(--radius); color: var(--text-muted);
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #f8fafc;
+      border-left: 4px solid var(--accent); padding: 12px 18px; border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index: 200; font-size: 0.9rem; font-weight: 500;
+      opacity: 0; transform: translateY(15px); transition: all 0.25s; pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>RunLog</h1>
-      <div class="controls">
-        <select id="workspaceSelect">
-          <option value="week-2-plan">Giáo án Tuần 2 (14/12–20/12)</option>
-          <option value="daily-logs">Nhật ký buổi chạy</option>
-          <option value="race-prep">Chuẩn bị giải (HM & Tiền Phong)</option>
-        </select>
-        <input id="newWorkspaceInput" type="text" placeholder="Thêm mục / tuần mới..." />
-        <button id="addWorkspaceBtn" type="button">+ Thêm</button>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <span>RunLog</span>
+        <span class="brand-badge">PRO</span>
       </div>
-    </header>
+      <div class="nav-actions">
+        <select id="planSelect" title="Chọn giáo án">
+          <option value="">Đang tải giáo án...</option>
+        </select>
+        <button class="btn-primary" id="openNewPlanBtn">+ Tạo Giáo Án</button>
+        <button class="btn-secondary" id="openTypesBtn">Kiểu bài chạy</button>
+        <button class="btn-danger btn-sm" id="deletePlanBtn" title="Xóa giáo án hiện tại">Xóa giáo án</button>
+      </div>
+    </div>
+  </nav>
 
-    <div class="grid">
-      <section class="panel">
-        <h2>Thêm bản ghi mới</h2>
-        <form id="itemForm" class="form-group">
-          <input id="titleInput" type="text" placeholder="Ví dụ: Thứ 3 - Easy 14 km + 10x100m strides" required />
-          <textarea id="noteInput" placeholder="Pace, vùng nhịp tim %HRR, cảm nhận cơ bắp..."></textarea>
-          <button type="submit">Lưu lên Firebase</button>
-        </form>
-      </section>
+  <main class="container" id="appMain">
+    <!-- Empty state when no plans exist -->
+    <div id="emptyPlanState" class="empty-state" style="display:none;">
+      <h2 style="color:var(--text); margin-bottom:8px;">Chưa có giáo án nào</h2>
+      <p style="margin-bottom:18px;">Bắt đầu bằng cách tạo một giáo án tổng thể (ví dụ: <strong>Giáo án 15 tuần TPM68</strong>). Hệ thống sẽ tự động chia từng tuần và từng thứ cho anh.</p>
+      <button class="btn-primary" onclick="document.getElementById('openNewPlanBtn').click()">+ Tạo giáo án đầu tiên</button>
+    </div>
 
-      <section class="panel">
-        <h2>Danh sách đồng bộ real-time</h2>
-        <div id="itemsList">Đang tải dữ liệu...</div>
-      </section>
+    <!-- Active Plan Dashboard -->
+    <div id="planDashboard" style="display:none;">
+      <!-- Overall & Weekly Stats -->
+      <div class="stats-section-title">
+        <span id="planHeaderMeta">TỔNG QUAN GIÁO ÁN & TUẦN ĐANG CHỌN</span>
+        <span id="syncStatus" style="color:var(--green);">● Đã đồng bộ Firebase</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Tổng Km Toàn Giáo Án (Thực tế / KH)</div>
+          <div class="stat-value" id="statTotalKm">0 / 0 km</div>
+          <div class="stat-sub" id="statTotalSub">Hoàn thành 0% khối lượng</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Km Tuần Đang Chọn (Thực tế / KH)</div>
+          <div class="stat-value" id="statWeekKm">0 / 0 km</div>
+          <div class="stat-sub" id="statWeekSub">0 buổi đã chạy trong tuần</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-label">Số Hoạt Động Đã Chạy</div>
+          <div class="stat-value" id="statRunsCount">0 buổi</div>
+          <div class="stat-sub" id="statRunsWeekSub">Tuần này: 0 buổi</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pace Trung Bình Thực Tế</div>
+          <div class="stat-value" id="statAvgPace">--:-- /km</div>
+          <div class="stat-sub" id="statWeekPace">Pace tuần này: --:-- /km</div>
+        </div>
+      </div>
+
+      <!-- Week Selector -->
+      <div class="week-strip-wrapper">
+        <div class="stats-section-title" style="margin-bottom:8px;">
+          <span>CHỌN TUẦN TẬP LUYỆN</span>
+          <span id="weekRangeLabel" style="color:var(--accent);"></span>
+        </div>
+        <div class="week-strip" id="weekStrip"></div>
+      </div>
+
+      <!-- 7 Days Grid -->
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+  </main>
+
+  <!-- Modal: Create New Training Plan -->
+  <div class="modal-backdrop" id="newPlanModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">Tạo Giáo Án Huấn Luyện Mới</div>
+        <button class="close-btn" data-close="newPlanModal">&times;</button>
+      </div>
+      <form id="newPlanForm">
+        <div class="field">
+          <label>Tên giáo án / Mục tiêu giải đấu</label>
+          <input type="text" id="planNameInput" placeholder="Ví dụ: Giáo án 15 tuần TPM68 (Sub 3:20)" required />
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Ngày bắt đầu (Nên chọn Thứ 2)</label>
+            <input type="date" id="planStartDateInput" required />
+          </div>
+          <div class="field">
+            <label>Tổng số tuần</label>
+            <input type="number" id="planWeeksInput" min="1" max="52" value="15" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Ghi chú mục tiêu chung</label>
+          <textarea id="planGoalInput" rows="2" placeholder="Ví dụ: Mục tiêu FM sub 3:20 tại Bắc Ninh, giảm cân về 64kg..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button type="button" class="btn-secondary" data-close="newPlanModal">Hủy</button>
+          <button type="submit" class="btn-primary">Khởi tạo Giáo án</button>
+        </div>
+      </form>
     </div>
   </div>
+
+  <!-- Modal: Edit Day Plan & Actual -->
+  <div class="modal-backdrop" id="dayModal">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="dayModalTitle">Chi tiết buổi tập</div>
+          <div style="font-size:0.82rem; color:var(--text-muted);" id="dayModalSubtitle"></div>
+        </div>
+        <button class="close-btn" data-close="dayModal">&times;</button>
+      </div>
+      <form id="dayForm">
+        <input type="hidden" id="editDayKey" />
+        <div class="form-grid-2">
+          <div class="field">
+            <label>Kiểu bài chạy</label>
+            <select id="dayWorkoutType"></select>
+          </div>
+          <div class="field">
+            <label>Tên bài / Nội dung chính</label>
+            <input type="text" id="dayTitleInput" placeholder="VD: Easy 14km + 8x100m strides" />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <!-- Plan Box -->
+          <div class="box-section">
+            <h4>1. Số liệu Kế hoạch</h4>
+            <div class="field">
+              <label>Cự ly kế hoạch (km)</label>
+              <input type="number" step="0.01" min="0" id="planDistInput" placeholder="0.0" />
+            </div>
+            <div class="field">
+              <label>Pace kế hoạch (phút:giây /km)</label>
+              <input type="text" id="planPaceInput" placeholder="VD: 5:15" />
+            </div>
+            <div class="field">
+              <label>HR trung bình kế hoạch (bpm)</label>
+              <input type="number" min="40" max="230" id="planHrInput" placeholder="VD: 145" />
+            </div>
+          </div>
+
+          <!-- Actual Box -->
+          <div class="box-section actual">
+            <h4>2. Số liệu Thực tế sau chạy</h4>
+            <div class="field">
+              <label>Cự ly thực tế (km)</label>
+              <input type="number" step="0.01" min="0" id="actualDistInput" placeholder="0.0" />
+            </div>
+            <div class="field">
+              <label>Pace trung bình thực tế (phút:giây)</label>
+              <input type="text" id="actualPaceInput" placeholder="VD: 5:10" />
+            </div>
+            <div class="field">
+              <label>HR trung bình thực tế (bpm)</label>
+              <input type="number" min="40" max="230" id="actualHrInput" placeholder="VD: 148" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Ghi chú giáo án & cảm nhận thực tế (địa hình, thời tiết, giày, nhịp tim %HRR...)</label>
+          <textarea id="dayNoteInput" rows="3" placeholder="Ghi chú chi tiết buổi chạy..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px;">
+          <button type="button" class="btn-danger btn-sm" id="clearDayBtn">Xóa trắng ngày này</button>
+          <div style="display:flex; gap:10px;">
+            <button type="button" class="btn-secondary" data-close="dayModal">Đóng</button>
+            <button type="submit" class="btn-success">Lưu dữ liệu ngày</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Manage Workout Types -->
+  <div class="modal-backdrop" id="typesModal">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <div class="modal-title">Quản Lý Kiểu Bài Chạy</div>
+        <button class="close-btn" data-close="typesModal">&times;</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <input type="text" id="newTypeName" placeholder="Tên kiểu bài (VD: Hill Repeats)..." style="flex:1;" />
+        <input type="color" id="newTypeColor" value="#38bdf8" style="width:46px; padding:4px; height:40px;" title="Chọn màu" />
+        <button type="button" class="btn-primary" id="addTypeBtn">+ Thêm</button>
+      </div>
+      <div id="typesListContainer"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore, collection, addDoc, deleteDoc, doc,
-      onSnapshot, query, where, orderBy, serverTimestamp
+      getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -88,90 +436,560 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const colRef = collection(db, "runlog_items");
 
-    const workspaceSelect = document.getElementById("workspaceSelect");
-    const newWorkspaceInput = document.getElementById("newWorkspaceInput");
-    const addWorkspaceBtn = document.getElementById("addWorkspaceBtn");
-    const itemForm = document.getElementById("itemForm");
-    const titleInput = document.getElementById("titleInput");
-    const noteInput = document.getElementById("noteInput");
-    const itemsList = document.getElementById("itemsList");
+    const DEFAULT_TYPES = [
+      { id: "easy", name: "Easy", color: "#38bdf8" },
+      { id: "tempo", name: "Tempo", color: "#f59e0b" },
+      { id: "interval", name: "Interval", color: "#f43f5e" },
+      { id: "long-run", name: "Long Run", color: "#818cf8" },
+      { id: "jog", name: "Jog / Recovery", color: "#10b981" },
+      { id: "fartlek", name: "Fartlek", color: "#ec4899" },
+      { id: "rest", name: "Rest / Cross", color: "#94a3b8" }
+    ];
 
-    let unsubscribe = null;
+    const DAY_NAMES = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
 
-    function subscribeWorkspace(workspaceId) {
-      if (unsubscribe) unsubscribe();
-      const q = query(
-        colRef,
-        where("workspaceId", "==", workspaceId),
-        orderBy("createdAt", "desc")
-      );
+    let state = {
+      plans: [],
+      currentPlanId: localStorage.getItem("runlog_active_plan") || "",
+      selectedWeek: 1,
+      workoutTypes: [...DEFAULT_TYPES]
+    };
 
-      unsubscribe = onSnapshot(q, (snapshot) => {
-        if (snapshot.empty) {
-          itemsList.innerHTML = "<p style='color:#94a3b8'>Chưa có dữ liệu trong mục này.</p>";
-          return;
+    // Helpers
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function parsePaceToSeconds(paceStr) {
+      if (!paceStr) return null;
+      const parts = String(paceStr).trim().split(":");
+      if (parts.length !== 2) return null;
+      const m = parseInt(parts[0], 10);
+      const s = parseInt(parts[1], 10);
+      if (isNaN(m) || isNaN(s) || s < 0 || s >= 60) return null;
+      return m * 60 + s;
+    }
+
+    function formatSecondsToPace(sec) {
+      if (!sec || sec <= 0 || !isFinite(sec)) return "--:--";
+      const total = Math.round(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, "0");
+      const dd = String(dt.getDate()).padStart(2, "0");
+      return { iso: `${yy}-${mm}-${dd}`, display: `${dd}/${mm}/${yy}`, dayOfWeek: DAY_NAMES[dt.getDay()] };
+    }
+
+    // Firestore Sync: Workout Types
+    const typesDocRef = doc(db, "runlog_meta", "workout_types");
+    onSnapshot(typesDocRef, async (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().list)) {
+        state.workoutTypes = snap.data().list;
+      } else {
+        await setDoc(typesDocRef, { list: DEFAULT_TYPES });
+      }
+      renderTypesList();
+      renderDashboard();
+    });
+
+    // Firestore Sync: Training Plans
+    const plansColRef = collection(db, "runlog_plans");
+    onSnapshot(plansColRef, (snapshot) => {
+      state.plans = [];
+      snapshot.forEach((docSnap) => {
+        state.plans.push({ id: docSnap.id, ...docSnap.data() });
+      });
+      state.plans.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (state.plans.length > 0) {
+        if (!state.plans.some(p => p.id === state.currentPlanId)) {
+          state.currentPlanId = state.plans[0].id;
+          localStorage.setItem("runlog_active_plan", state.currentPlanId);
         }
-        itemsList.innerHTML = "";
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          const div = document.createElement("div");
-          div.className = "item";
-          div.innerHTML = `
-            <div class="item-title"></div>
-            <div class="item-body"></div>
-            <div class="item-meta">
-              <span>${data.workspaceId}</span>
-              <button class="btn-del" type="button">Xóa</button>
-            </div>
-          `;
-          div.querySelector(".item-title").textContent = data.title || "";
-          div.querySelector(".item-body").textContent = data.note || "";
-          div.querySelector(".btn-del").addEventListener("click", async () => {
-            await deleteDoc(doc(db, "runlog_items", docSnap.id));
-          });
-          itemsList.appendChild(div);
-        });
-      }, (err) => {
-        itemsList.innerHTML = `<p style='color:#f87171'>Lỗi Firestore: ${err.message}</p>`;
+      } else {
+        state.currentPlanId = "";
+      }
+      renderPlanSelector();
+      renderDashboard();
+    });
+
+    function getCurrentPlan() {
+      return state.plans.find(p => p.id === state.currentPlanId) || null;
+    }
+
+    function renderPlanSelector() {
+      const sel = document.getElementById("planSelect");
+      sel.innerHTML = "";
+      if (state.plans.length === 0) {
+        sel.innerHTML = `<option value="">-- Chưa có giáo án --</option>`;
+        return;
+      }
+      state.plans.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.weeks} tuần)`;
+        if (p.id === state.currentPlanId) opt.selected = true;
+        sel.appendChild(opt);
       });
     }
 
-    addWorkspaceBtn.addEventListener("click", () => {
-      const slug = newWorkspaceInput.value.trim().toLowerCase().replace(/\s+/g, "-");
-      if (!slug) return;
-      const opt = document.createElement("option");
-      opt.value = slug;
-      opt.textContent = newWorkspaceInput.value.trim();
-      workspaceSelect.appendChild(opt);
-      workspaceSelect.value = slug;
-      newWorkspaceInput.value = "";
-      subscribeWorkspace(slug);
-    });
-
-    workspaceSelect.addEventListener("change", () => {
-      subscribeWorkspace(workspaceSelect.value);
-    });
-
-    itemForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const title = titleInput.value.trim();
-      const note = noteInput.value.trim();
-      if (!title) return;
-
-      await addDoc(colRef, {
-        workspaceId: workspaceSelect.value,
-        title,
-        note,
-        createdAt: serverTimestamp()
+    function renderTypesList() {
+      const container = document.getElementById("typesListContainer");
+      container.innerHTML = "";
+      state.workoutTypes.forEach((t, idx) => {
+        const row = document.createElement("div");
+        row.className = "type-row";
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="width:14px; height:14px; border-radius:50%; background:${t.color}; display:inline-block;"></span>
+            <strong>${t.name}</strong>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secondary btn-sm" data-edit-type="${idx}">Sửa</button>
+            <button class="btn-danger btn-sm" data-del-type="${idx}">Xóa</button>
+          </div>
+        `;
+        container.appendChild(row);
       });
 
-      titleInput.value = "";
-      noteInput.value = "";
+      container.querySelectorAll("[data-edit-type]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const i = Number(btn.dataset.editType);
+          const cur = state.workoutTypes[i];
+          const nextName = prompt("Sửa tên kiểu bài chạy:", cur.name);
+          if (!nextName || !nextName.trim()) return;
+          state.workoutTypes[i].name = nextName.trim();
+          await setDoc(typesDocRef, { list: state.workoutTypes });
+          showToast("Đã cập nhật kiểu bài chạy");
+        });
+      });
+
+      container.querySelectorAll("[data-del-type]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const i = Number(btn.dataset.delType);
+          if (state.workoutTypes.length <= 1) return alert("Cần giữ lại ít nhất 1 kiểu bài.");
+          if (!confirm(`Xóa kiểu bài "${state.workoutTypes[i].name}"?`)) return;
+          state.workoutTypes.splice(i, 1);
+          await setDoc(typesDocRef, { list: state.workoutTypes });
+          showToast("Đã xóa kiểu bài chạy");
+        });
+      });
+    }
+
+    function computeComparison(dayData) {
+      const pDist = parseFloat(dayData.planDist) || 0;
+      const aDist = parseFloat(dayData.actualDist) || 0;
+      const pPace = parsePaceToSeconds(dayData.planPace);
+      const aPace = parsePaceToSeconds(dayData.actualPace);
+      const pHr = parseInt(dayData.planHr, 10) || 0;
+      const aHr = parseInt(dayData.actualHr, 10) || 0;
+
+      // Distance delta
+      let distBadge = `<span class="delta-pill delta-neutral">Chưa chạy</span>`;
+      if (aDist > 0) {
+        if (pDist > 0) {
+          const diff = +(aDist - pDist).toFixed(2);
+          const pct = Math.round((aDist / pDist) * 100);
+          const cls = diff >= 0 ? "delta-good" : (pct >= 85 ? "delta-warn" : "delta-bad");
+          distBadge = `<span class="delta-pill ${cls}">${diff >= 0 ? "+" : ""}${diff} km (${pct}%)</span>`;
+        } else {
+          distBadge = `<span class="delta-pill delta-good">+${aDist} km</span>`;
+        }
+      }
+
+      // Pace delta (lower seconds = faster)
+      let paceBadge = `<span class="delta-pill delta-neutral">--</span>`;
+      if (aPace && pPace) {
+        const diffSec = aPace - pPace;
+        if (diffSec === 0) {
+          paceBadge = `<span class="delta-pill delta-good">Đúng pace</span>`;
+        } else if (diffSec < 0) {
+          paceBadge = `<span class="delta-pill delta-good">Nhanh hơn ${Math.abs(diffSec)}s/km</span>`;
+        } else {
+          const cls = diffSec <= 10 ? "delta-warn" : "delta-bad";
+          paceBadge = `<span class="delta-pill ${cls}">Chậm hơn ${diffSec}s/km</span>`;
+        }
+      } else if (aPace) {
+        paceBadge = `<span class="delta-pill delta-good">Đã ghi nhận</span>`;
+      }
+
+      // HR delta
+      let hrBadge = `<span class="delta-pill delta-neutral">--</span>`;
+      if (aHr > 0 && pHr > 0) {
+        const diffHr = aHr - pHr;
+        const cls = diffHr <= 2 ? "delta-good" : (diffHr <= 7 ? "delta-warn" : "delta-bad");
+        hrBadge = `<span class="delta-pill ${cls}">${diffHr >= 0 ? "+" : ""}${diffHr} bpm</span>`;
+      } else if (aHr > 0) {
+        hrBadge = `<span class="delta-pill delta-good">${aHr} bpm</span>`;
+      }
+
+      return { distBadge, paceBadge, hrBadge };
+    }
+
+    function renderDashboard() {
+      const plan = getCurrentPlan();
+      const emptyEl = document.getElementById("emptyPlanState");
+      const dashEl = document.getElementById("planDashboard");
+
+      if (!plan) {
+        emptyEl.style.display = "block";
+        dashEl.style.display = "none";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      dashEl.style.display = "block";
+
+      if (state.selectedWeek > plan.weeks || state.selectedWeek < 1) {
+        state.selectedWeek = 1;
+      }
+
+      const daysMap = plan.days || {};
+
+      // Compute Overall & Weekly Stats
+      let totalPlanKm = 0, totalActualKm = 0, totalRuns = 0, totalSecWeighted = 0, totalDistWithPace = 0;
+      let weekPlanKm = 0, weekActualKm = 0, weekRuns = 0, weekSecWeighted = 0, weekDistWithPace = 0;
+
+      const totalDaysCount = plan.weeks * 7;
+      for (let idx = 0; idx < totalDaysCount; idx++) {
+        const wNum = Math.floor(idx / 7) + 1;
+        const key = `w${wNum}_d${(idx % 7) + 1}`;
+        const d = daysMap[key] || {};
+        const pKm = parseFloat(d.planDist) || 0;
+        const aKm = parseFloat(d.actualDist) || 0;
+        const aPaceSec = parsePaceToSeconds(d.actualPace);
+
+        totalPlanKm += pKm;
+        totalActualKm += aKm;
+        if (aKm > 0) {
+          totalRuns++;
+          if (aPaceSec) {
+            totalSecWeighted += aKm * aPaceSec;
+            totalDistWithPace += aKm;
+          }
+        }
+
+        if (wNum === state.selectedWeek) {
+          weekPlanKm += pKm;
+          weekActualKm += aKm;
+          if (aKm > 0) {
+            weekRuns++;
+            if (aPaceSec) {
+              weekSecWeighted += aKm * aPaceSec;
+              weekDistWithPace += aKm;
+            }
+          }
+        }
+      }
+
+      const totalPct = totalPlanKm > 0 ? Math.round((totalActualKm / totalPlanKm) * 100) : 0;
+      const weekPct = weekPlanKm > 0 ? Math.round((weekActualKm / weekPlanKm) * 100) : 0;
+      const avgTotalPace = formatSecondsToPace(totalDistWithPace > 0 ? totalSecWeighted / totalDistWithPace : 0);
+      const avgWeekPace = formatSecondsToPace(weekDistWithPace > 0 ? weekSecWeighted / weekDistWithPace : 0);
+
+      document.getElementById("planHeaderMeta").textContent = `${plan.name.toUpperCase()} • BẮT ĐẦU ${plan.startDate}`;
+      document.getElementById("statTotalKm").textContent = `${totalActualKm.toFixed(1)} / ${totalPlanKm.toFixed(1)} km`;
+      document.getElementById("statTotalSub").textContent = `Hoàn thành ${totalPct}% khối lượng toàn giáo án`;
+      document.getElementById("statWeekKm").textContent = `${weekActualKm.toFixed(1)} / ${weekPlanKm.toFixed(1)} km`;
+      document.getElementById("statWeekSub").textContent = `Đạt ${weekPct}% kế hoạch Tuần ${state.selectedWeek}`;
+      document.getElementById("statRunsCount").textContent = `${totalRuns} buổi`;
+      document.getElementById("statRunsWeekSub").textContent = `Tuần ${state.selectedWeek}: ${weekRuns} hoạt động`;
+      document.getElementById("statAvgPace").textContent = `${avgTotalPace} /km`;
+      document.getElementById("statWeekPace").textContent = `Pace TB Tuần ${state.selectedWeek}: ${avgWeekPace} /km`;
+
+      // Render Week Pills
+      const weekStrip = document.getElementById("weekStrip");
+      weekStrip.innerHTML = "";
+      for (let w = 1; w <= plan.weeks; w++) {
+        let wKm = 0;
+        for (let d = 1; d <= 7; d++) {
+          wKm += parseFloat((daysMap[`w${w}_d${d}`] || {}).actualDist) || 0;
+        }
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `week-pill ${w === state.selectedWeek ? "active" : ""}`;
+        pill.innerHTML = `
+          <div class="week-pill-title">Tuần ${w}</div>
+          <div class="week-pill-sub">${wKm > 0 ? `${wKm.toFixed(1)} km` : "Chưa chạy"}</div>
+        `;
+        pill.addEventListener("click", () => {
+          state.selectedWeek = w;
+          renderDashboard();
+        });
+        weekStrip.appendChild(pill);
+      }
+
+      // Week Date Range Label
+      const startOffset = (state.selectedWeek - 1) * 7;
+      const wStart = addDays(plan.startDate, startOffset);
+      const wEnd = addDays(plan.startDate, startOffset + 6);
+      document.getElementById("weekRangeLabel").textContent = `Tuần ${state.selectedWeek}: ${wStart.display} — ${wEnd.display}`;
+
+      // Render 7 Day Cards
+      const daysGrid = document.getElementById("daysGrid");
+      daysGrid.innerHTML = "";
+
+      for (let d = 1; d <= 7; d++) {
+        const offset = (state.selectedWeek - 1) * 7 + (d - 1);
+        const dateInfo = addDays(plan.startDate, offset);
+        const dayKey = `w${state.selectedWeek}_d${d}`;
+        const data = daysMap[dayKey] || {};
+        const typeObj = state.workoutTypes.find(t => t.id === data.typeId) || state.workoutTypes[0];
+        const comp = computeComparison(data);
+        const isDone = (parseFloat(data.actualDist) || 0) > 0;
+
+        // Google Calendar URL
+        const calTitle = encodeURIComponent(`[RunLog] ${typeObj.name}: ${data.title || (data.planDist ? data.planDist + " km" : "Tập luyện")}`);
+        const calDetails = encodeURIComponent(
+          `Giáo án: ${plan.name} (Tuần ${state.selectedWeek})\n` +
+          `Bài tập: ${typeObj.name}\n` +
+          `Kế hoạch: ${data.planDist || 0} km | Pace ${data.planPace || "--:--"} | HR ${data.planHr || "--"} bpm\n` +
+          `Ghi chú: ${data.note || ""}`
+        );
+        const ymdCompact = dateInfo.iso.replace(/-/g, "");
+        const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${calTitle}&dates=${ymdCompact}T053000/${ymdCompact}T070000&details=${calDetails}`;
+
+        const card = document.createElement("div");
+        card.className = `day-card ${isDone ? "completed" : ""}`;
+        card.innerHTML = `
+          <div>
+            <div class="day-header">
+              <div>
+                <div class="day-name">${dateInfo.dayOfWeek}</div>
+                <div class="day-date">${dateInfo.display}</div>
+              </div>
+              <span class="type-badge" style="color:${typeObj.color}; border-color:${typeObj.color}55; background:${typeObj.color}18;">
+                ${typeObj.name}
+              </span>
+            </div>
+
+            ${data.title ? `<div style="font-weight:700; margin-bottom:10px; font-size:0.95rem;">${data.title}</div>` : ""}
+
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Chỉ số</th>
+                  <th>Kế hoạch</th>
+                  <th>Thực tế</th>
+                  <th>So sánh</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="metric-label">Cự ly</td>
+                  <td class="metric-val">${data.planDist ? data.planDist + " km" : "--"}</td>
+                  <td class="metric-val" style="color:${isDone ? 'var(--green)' : 'inherit'}">${data.actualDist ? data.actualDist + " km" : "--"}</td>
+                  <td>${comp.distBadge}</td>
+                </tr>
+                <tr>
+                  <td class="metric-label">Pace TB</td>
+                  <td class="metric-val">${data.planPace || "--:--"}</td>
+                  <td class="metric-val">${data.actualPace || "--:--"}</td>
+                  <td>${comp.paceBadge}</td>
+                </tr>
+                <tr>
+                  <td class="metric-label">HR TB</td>
+                  <td class="metric-val">${data.planHr ? data.planHr + " bpm" : "--"}</td>
+                  <td class="metric-val">${data.actualHr ? data.actualHr + " bpm" : "--"}</td>
+                  <td>${comp.hrBadge}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            ${data.note ? `<div class="day-note">${data.note}</div>` : ""}
+          </div>
+
+          <div class="day-footer">
+            <div class="cal-links">
+              <a href="${gcalUrl}" target="_blank" rel="noopener" style="text-decoration:none;">
+                <button type="button" class="btn-secondary btn-sm" title="Thêm vào Google Calendar">+ Google Cal</button>
+              </a>
+              <button type="button" class="btn-secondary btn-sm" data-ics="${dayKey}" title="Tải file .ics mở trên Lịch máy tính / iPhone">.ics</button>
+            </div>
+            <button type="button" class="btn-primary btn-sm" data-edit-day="${dayKey}">Nhập / Sửa</button>
+          </div>
+        `;
+
+        card.querySelector(`[data-edit-day="${dayKey}"]`).addEventListener("click", () => {
+          openDayModal(dayKey, dateInfo, data);
+        });
+
+        card.querySelector(`[data-ics="${dayKey}"]`).addEventListener("click", () => {
+          downloadICS(plan, state.selectedWeek, dateInfo, typeObj, data);
+        });
+
+        daysGrid.appendChild(card);
+      }
+    }
+
+    function downloadICS(plan, weekNum, dateInfo, typeObj, data) {
+      const ymd = dateInfo.iso.replace(/-/g, "");
+      const summary = `[RunLog] ${typeObj.name}: ${data.title || (data.planDist ? data.planDist + " km" : "Tập chạy")}`;
+      const desc = `Giáo án: ${plan.name} - Tuần ${weekNum}\\nKế hoạch: ${data.planDist || 0} km | Pace ${data.planPace || "--:--"} | HR ${data.planHr || "--"}\\nGhi chú: ${(data.note || "").replace(/\n/g, "\\n")}`;
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//RunLog Pro//VN",
+        "BEGIN:VEVENT",
+        `DTSTART:${ymd}T053000`,
+        `DTEND:${ymd}T070000`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${desc}`,
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `RunLog_${dateInfo.iso}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Đã tải file lịch .ics");
+    }
+
+    function openDayModal(dayKey, dateInfo, data) {
+      document.getElementById("editDayKey").value = dayKey;
+      document.getElementById("dayModalTitle").textContent = `${dateInfo.dayOfWeek} (${dateInfo.display})`;
+      document.getElementById("dayModalSubtitle").textContent = `Tuần ${state.selectedWeek} — ${getCurrentPlan().name}`;
+
+      const typeSel = document.getElementById("dayWorkoutType");
+      typeSel.innerHTML = "";
+      state.workoutTypes.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = t.name;
+        if (t.id === (data.typeId || state.workoutTypes[0].id)) opt.selected = true;
+        typeSel.appendChild(opt);
+      });
+
+      document.getElementById("dayTitleInput").value = data.title || "";
+      document.getElementById("planDistInput").value = data.planDist || "";
+      document.getElementById("planPaceInput").value = data.planPace || "";
+      document.getElementById("planHrInput").value = data.planHr || "";
+      document.getElementById("actualDistInput").value = data.actualDist || "";
+      document.getElementById("actualPaceInput").value = data.actualPace || "";
+      document.getElementById("actualHrInput").value = data.actualHr || "";
+      document.getElementById("dayNoteInput").value = data.note || "";
+
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    // Event Listeners
+    document.querySelectorAll("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.remove("open");
+      });
     });
 
-    subscribeWorkspace(workspaceSelect.value);
+    document.getElementById("openNewPlanBtn").addEventListener("click", () => {
+      document.getElementById("planStartDateInput").value = new Date().toISOString().split("T")[0];
+      document.getElementById("newPlanModal").classList.add("open");
+    });
+
+    document.getElementById("openTypesBtn").addEventListener("click", () => {
+      document.getElementById("typesModal").classList.add("open");
+    });
+
+    document.getElementById("planSelect").addEventListener("change", (e) => {
+      state.currentPlanId = e.target.value;
+      state.selectedWeek = 1;
+      localStorage.setItem("runlog_active_plan", state.currentPlanId);
+      renderDashboard();
+    });
+
+    document.getElementById("newPlanForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("planNameInput").value.trim();
+      const startDate = document.getElementById("planStartDateInput").value;
+      const weeks = parseInt(document.getElementById("planWeeksInput").value, 10) || 15;
+      const goal = document.getElementById("planGoalInput").value.trim();
+      if (!name || !startDate) return;
+
+      const planId = "plan_" + Date.now();
+      await setDoc(doc(db, "runlog_plans", planId), {
+        name,
+        startDate,
+        weeks,
+        goal,
+        days: {},
+        createdAt: Date.now()
+      });
+
+      state.currentPlanId = planId;
+      state.selectedWeek = 1;
+      localStorage.setItem("runlog_active_plan", planId);
+      document.getElementById("newPlanForm").reset();
+      document.getElementById("newPlanModal").classList.remove("open");
+      showToast(`Đã tạo giáo án "${name}"`);
+    });
+
+    document.getElementById("deletePlanBtn").addEventListener("click", async () => {
+      const plan = getCurrentPlan();
+      if (!plan) return;
+      if (!confirm(`Xóa toàn bộ giáo án "${plan.name}" và dữ liệu các tuần bên trong?`)) return;
+      await deleteDoc(doc(db, "runlog_plans", plan.id));
+      showToast("Đã xóa giáo án");
+    });
+
+    document.getElementById("dayForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const plan = getCurrentPlan();
+      if (!plan) return;
+      const dayKey = document.getElementById("editDayKey").value;
+
+      const updatedDays = { ...(plan.days || {}) };
+      updatedDays[dayKey] = {
+        typeId: document.getElementById("dayWorkoutType").value,
+        title: document.getElementById("dayTitleInput").value.trim(),
+        planDist: document.getElementById("planDistInput").value.trim(),
+        planPace: document.getElementById("planPaceInput").value.trim(),
+        planHr: document.getElementById("planHrInput").value.trim(),
+        actualDist: document.getElementById("actualDistInput").value.trim(),
+        actualPace: document.getElementById("actualPaceInput").value.trim(),
+        actualHr: document.getElementById("actualHrInput").value.trim(),
+        note: document.getElementById("dayNoteInput").value.trim()
+      };
+
+      await setDoc(doc(db, "runlog_plans", plan.id), { ...plan, days: updatedDays });
+      document.getElementById("dayModal").classList.remove("open");
+      showToast("Đã lưu số liệu buổi chạy");
+    });
+
+    document.getElementById("clearDayBtn").addEventListener("click", async () => {
+      const plan = getCurrentPlan();
+      if (!plan) return;
+      const dayKey = document.getElementById("editDayKey").value;
+      const updatedDays = { ...(plan.days || {}) };
+      delete updatedDays[dayKey];
+      await setDoc(doc(db, "runlog_plans", plan.id), { ...plan, days: updatedDays });
+      document.getElementById("dayModal").classList.remove("open");
+      showToast("Đã xóa trắng dữ liệu ngày");
+    });
+
+    document.getElementById("addTypeBtn").addEventListener("click", async () => {
+      const name = document.getElementById("newTypeName").value.trim();
+      const color = document.getElementById("newTypeColor").value;
+      if (!name) return;
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-3);
+      state.workoutTypes.push({ id, name, color });
+      await setDoc(typesDocRef, { list: state.workoutTypes });
+      document.getElementById("newTypeName").value = "";
+      showToast(`Đã thêm kiểu bài "${name}"`);
+    });
   </script>
 </body>
 </html>
