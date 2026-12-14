@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RunLog — Theo Dõi Tập Luyện & Ghi Chú</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; line-height: 1.5; }
+    .container { max-width: 900px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    h1 { font-size: 1.35rem; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    select, input, textarea, button {
+      background: var(--card); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.95rem;
+    }
+    button { background: var(--accent); color: #0f172a; font-weight: 600; border: none; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .panel h2 { font-size: 1.05rem; margin-bottom: 12px; color: var(--accent); }
+    .form-group { display: flex; flex-direction: column; gap: 10px; }
+    textarea { min-height: 90px; resize: vertical; }
+    .item { padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; background: rgba(15, 23, 42, 0.5); }
+    .item-title { font-weight: 600; margin-bottom: 4px; }
+    .item-meta { font-size: 0.8rem; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .btn-del { background: transparent; color: #f87171; border: 1px solid #ef4444; padding: 4px 8px; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>RunLog</h1>
+      <div class="controls">
+        <select id="workspaceSelect">
+          <option value="week-2-plan">Giáo án Tuần 2 (14/12–20/12)</option>
+          <option value="daily-logs">Nhật ký buổi chạy</option>
+          <option value="race-prep">Chuẩn bị giải (HM & Tiền Phong)</option>
+        </select>
+        <input id="newWorkspaceInput" type="text" placeholder="Thêm mục / tuần mới..." />
+        <button id="addWorkspaceBtn" type="button">+ Thêm</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Thêm bản ghi mới</h2>
+        <form id="itemForm" class="form-group">
+          <input id="titleInput" type="text" placeholder="Ví dụ: Thứ 3 - Easy 14 km + 10x100m strides" required />
+          <textarea id="noteInput" placeholder="Pace, vùng nhịp tim %HRR, cảm nhận cơ bắp..."></textarea>
+          <button type="submit">Lưu lên Firebase</button>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Danh sách đồng bộ real-time</h2>
+        <div id="itemsList">Đang tải dữ liệu...</div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, deleteDoc, doc,
+      onSnapshot, query, where, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBYIZ52B6S-JSCjQG0cLJXLuitrV4I8W6E",
+      authDomain: "runlog-b69ce.firebaseapp.com",
+      projectId: "runlog-b69ce",
+      storageBucket: "runlog-b69ce.firebasestorage.app",
+      messagingSenderId: "946297831413",
+      appId: "1:946297831413:web:b51ea6d4606f84484d2abc",
+      measurementId: "G-WN4KGMFGHR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const colRef = collection(db, "runlog_items");
+
+    const workspaceSelect = document.getElementById("workspaceSelect");
+    const newWorkspaceInput = document.getElementById("newWorkspaceInput");
+    const addWorkspaceBtn = document.getElementById("addWorkspaceBtn");
+    const itemForm = document.getElementById("itemForm");
+    const titleInput = document.getElementById("titleInput");
+    const noteInput = document.getElementById("noteInput");
+    const itemsList = document.getElementById("itemsList");
+
+    let unsubscribe = null;
+
+    function subscribeWorkspace(workspaceId) {
+      if (unsubscribe) unsubscribe();
+      const q = query(
+        colRef,
+        where("workspaceId", "==", workspaceId),
+        orderBy("createdAt", "desc")
+      );
+
+      unsubscribe = onSnapshot(q, (snapshot) => {
+        if (snapshot.empty) {
+          itemsList.innerHTML = "<p style='color:#94a3b8'>Chưa có dữ liệu trong mục này.</p>";
+          return;
+        }
+        itemsList.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "item";
+          div.innerHTML = `
+            <div class="item-title"></div>
+            <div class="item-body"></div>
+            <div class="item-meta">
+              <span>${data.workspaceId}</span>
+              <button class="btn-del" type="button">Xóa</button>
+            </div>
+          `;
+          div.querySelector(".item-title").textContent = data.title || "";
+          div.querySelector(".item-body").textContent = data.note || "";
+          div.querySelector(".btn-del").addEventListener("click", async () => {
+            await deleteDoc(doc(db, "runlog_items", docSnap.id));
+          });
+          itemsList.appendChild(div);
+        });
+      }, (err) => {
+        itemsList.innerHTML = `<p style='color:#f87171'>Lỗi Firestore: ${err.message}</p>`;
+      });
+    }
+
+    addWorkspaceBtn.addEventListener("click", () => {
+      const slug = newWorkspaceInput.value.trim().toLowerCase().replace(/\s+/g, "-");
+      if (!slug) return;
+      const opt = document.createElement("option");
+      opt.value = slug;
+      opt.textContent = newWorkspaceInput.value.trim();
+      workspaceSelect.appendChild(opt);
+      workspaceSelect.value = slug;
+      newWorkspaceInput.value = "";
+      subscribeWorkspace(slug);
+    });
+
+    workspaceSelect.addEventListener("change", () => {
+      subscribeWorkspace(workspaceSelect.value);
+    });
+
+    itemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const note = noteInput.value.trim();
+      if (!title) return;
+
+      await addDoc(colRef, {
+        workspaceId: workspaceSelect.value,
+        title,
+        note,
+        createdAt: serverTimestamp()
+      });
+
+      titleInput.value = "";
+      noteInput.value = "";
+    });
+
+    subscribeWorkspace(workspaceSelect.value);
+  </script>
+</body>
+</html>
