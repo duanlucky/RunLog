@@ -465,7 +465,7 @@
     let isEditMode = false;
     let plans = [];
     let activePlanId = "";
-    let activeWeekIndex = 0;
+    let activeWeekIndex = 0; // 0-indexed nội bộ (hiển thị Tuần 1, Tuần 2...)
     let workoutTypes = [...DEFAULT_WORKOUT_TYPES];
     let editingDayKey = null;
     let editingPlanId = null;
@@ -787,6 +787,9 @@
     }
 
     function addDaysToISO(startISO, offsetDays) {
+      if (!startISO || !/^\d{4}-\d{2}-\d{2}$/.test(startISO)) {
+        return "2026-12-07";
+      }
       const [y, m, d] = startISO.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
       const yy = dt.getUTCFullYear();
@@ -811,9 +814,34 @@
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
+    // Hỗ trợ cả hai chuẩn key trong Firestore: w0_d0 (0-indexed) và w1_d1 (1-indexed)
     function getDayData(plan, weekIdx, dayIdx) {
-      const key = `w${weekIdx}_d${dayIdx}`;
-      return (plan.days && plan.days[key]) ? { key, ...plan.days[key] } : { key };
+      const daysMap = plan && plan.days ? plan.days : {};
+      const primaryKey = `w${weekIdx}_d${dayIdx}`;
+      const oneIndexedKey = `w${weekIdx + 1}_d${dayIdx + 1}`;
+      if (daysMap[primaryKey]) {
+        return { key: primaryKey, ...daysMap[primaryKey] };
+      }
+      if (daysMap[oneIndexedKey]) {
+        return { key: oneIndexedKey, ...daysMap[oneIndexedKey] };
+      }
+      return { key: primaryKey };
+    }
+
+    function getPlanKm(item) {
+      return parseFloat(item.planDist ?? item.planKm) || 0;
+    }
+
+    function getActualKm(item) {
+      return parseFloat(item.actualDist ?? item.actualKm) || 0;
+    }
+
+    function getPlanHr(item) {
+      return parseInt(item.planHr, 10);
+    }
+
+    function getActualHr(item) {
+      return parseInt(item.actualHr, 10);
     }
 
     function renderPlanView() {
@@ -871,8 +899,8 @@
 
         for (let d = 0; d < 7; d++) {
           const item = getDayData(plan, w, d);
-          const pKm = parseFloat(item.planKm) || 0;
-          const aKm = parseFloat(item.actualKm) || 0;
+          const pKm = getPlanKm(item);
+          const aKm = getActualKm(item);
           const pSec = paceToSec(item.actualPace);
 
           wPlanKm += pKm;
@@ -946,10 +974,10 @@
         const data = getDayData(plan, activeWeekIndex, d);
         const typeObj = workoutTypes.find(t => t.id === data.typeId) || workoutTypes[0] || { name: "Easy", color: "#0284c7" };
 
-        const pKm = parseFloat(data.planKm);
-        const aKm = parseFloat(data.actualKm);
-        const hasPKm = !isNaN(pKm) && pKm > 0;
-        const hasAKm = !isNaN(aKm) && aKm > 0;
+        const pKm = getPlanKm(data);
+        const aKm = getActualKm(data);
+        const hasPKm = pKm > 0;
+        const hasAKm = aKm > 0;
 
         let kmDiffText = "—";
         let kmDiffClass = "text-slate-400";
@@ -981,8 +1009,8 @@
           }
         }
 
-        const pHr = parseInt(data.planHr, 10);
-        const aHr = parseInt(data.actualHr, 10);
+        const pHr = getPlanHr(data);
+        const aHr = getActualHr(data);
         let hrDiffText = "—";
         let hrDiffClass = "text-slate-400";
         if (!isNaN(pHr) && !isNaN(aHr)) {
@@ -1080,9 +1108,11 @@
 
     function buildGoogleCalendarUrl(plan, dayData, dayISO, dayLabel, typeName) {
       const compactDate = dayISO.replace(/-/g, "");
+      const aKm = getActualKm(dayData);
+      const pKm = getPlanKm(dayData);
       const title = encodeURIComponent(`[RunLog] ${dayData.title || typeName} (${dayLabel})`);
       const details = encodeURIComponent(
-        `Giáo án: ${plan.name}\nCự ly TT/KH: ${dayData.actualKm || 0} / ${dayData.planKm || 0} km\nPace TT: ${dayData.actualPace || "--:--"}\nGhi chú: ${dayData.note || ""}`
+        `Giáo án: ${plan.name}\nCự ly TT/KH: ${aKm} / ${pKm} km\nPace TT: ${dayData.actualPace || "--:--"}\nGhi chú: ${dayData.note || ""}`
       );
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${compactDate}/${compactDate}&details=${details}`;
     }
@@ -1130,11 +1160,14 @@
       });
       sel.value = data.typeId || (workoutTypes[0] ? workoutTypes[0].id : "easy");
 
+      const pKmVal = data.planDist ?? data.planKm ?? "";
+      const aKmVal = data.actualDist ?? data.actualKm ?? "";
+
       document.getElementById("dayTitleInput").value = data.title || "";
-      document.getElementById("planKmInput").value = data.planKm ?? "";
+      document.getElementById("planKmInput").value = pKmVal;
       document.getElementById("planPaceInput").value = data.planPace || "";
       document.getElementById("planHrInput").value = data.planHr ?? "";
-      document.getElementById("actualKmInput").value = data.actualKm ?? "";
+      document.getElementById("actualKmInput").value = aKmVal;
       document.getElementById("actualPaceInput").value = data.actualPace || "";
       document.getElementById("actualHrInput").value = data.actualHr ?? "";
       document.getElementById("dayNoteInput").value = data.note || "";
@@ -1152,13 +1185,18 @@
       const plan = getActivePlan();
       if (!plan || !editingDayKey) return;
 
+      const pKmStr = document.getElementById("planKmInput").value;
+      const aKmStr = document.getElementById("actualKmInput").value;
+
       const updatedDay = {
         typeId: document.getElementById("dayTypeSelect").value,
         title: document.getElementById("dayTitleInput").value.trim(),
-        planKm: document.getElementById("planKmInput").value,
+        planDist: pKmStr,
+        planKm: pKmStr,
         planPace: document.getElementById("planPaceInput").value.trim(),
         planHr: document.getElementById("planHrInput").value,
-        actualKm: document.getElementById("actualKmInput").value,
+        actualDist: aKmStr,
+        actualKm: aKmStr,
         actualPace: document.getElementById("actualPaceInput").value.trim(),
         actualHr: document.getElementById("actualHrInput").value,
         note: document.getElementById("dayNoteInput").value.trim()
