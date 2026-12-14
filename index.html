@@ -347,15 +347,21 @@
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white"></textarea>
         </div>
 
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button type="button" onclick="closeDayModal()"
-            class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Hủy
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="clearCurrentDayWorkout()"
+            class="rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-300">
+            Xóa buổi này
           </button>
-          <button type="submit"
-            class="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2 text-xs sm:text-sm font-semibold text-white">
-            Lưu buổi chạy
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeDayModal()"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+              Hủy
+            </button>
+            <button type="submit"
+              class="rounded-xl bg-sky-600 hover:bg-sky-500 px-5 py-2 text-xs sm:text-sm font-semibold text-white">
+              Lưu buổi chạy
+            </button>
+          </div>
         </div>
       </form>
     </div>
@@ -465,7 +471,7 @@
     let isEditMode = false;
     let plans = [];
     let activePlanId = "";
-    let activeWeekIndex = 0; // 0-indexed nội bộ (hiển thị Tuần 1, Tuần 2...)
+    let activeWeekIndex = 0; // 0-indexed: w0 = Tuần 1, w1 = Tuần 2 ... w14 = Tuần 15
     let workoutTypes = [...DEFAULT_WORKOUT_TYPES];
     let editingDayKey = null;
     let editingPlanId = null;
@@ -814,18 +820,14 @@
       return `${m}:${String(s).padStart(2, "0")}`;
     }
 
-    // Hỗ trợ cả hai chuẩn key trong Firestore: w0_d0 (0-indexed) và w1_d1 (1-indexed)
+    function makeDayKey(weekIdx, dayIdx) {
+      return `w${weekIdx}_d${dayIdx}`;
+    }
+
     function getDayData(plan, weekIdx, dayIdx) {
+      const key = makeDayKey(weekIdx, dayIdx);
       const daysMap = plan && plan.days ? plan.days : {};
-      const primaryKey = `w${weekIdx}_d${dayIdx}`;
-      const oneIndexedKey = `w${weekIdx + 1}_d${dayIdx + 1}`;
-      if (daysMap[primaryKey]) {
-        return { key: primaryKey, ...daysMap[primaryKey] };
-      }
-      if (daysMap[oneIndexedKey]) {
-        return { key: oneIndexedKey, ...daysMap[oneIndexedKey] };
-      }
-      return { key: primaryKey };
+      return daysMap[key] ? { key, ...daysMap[key] } : { key };
     }
 
     function getPlanKm(item) {
@@ -870,8 +872,10 @@
       }
 
       emptyEl.classList.add("hidden");
-      const totalWeeks = Number(plan.weeks) || 1;
-      if (activeWeekIndex >= totalWeeks) activeWeekIndex = 0;
+      const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
+      if (activeWeekIndex < 0 || activeWeekIndex >= totalWeeks) {
+        activeWeekIndex = 0;
+      }
 
       document.getElementById("planHeaderInfo").innerHTML = `
         <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
@@ -1145,7 +1149,7 @@
       const plan = getActivePlan();
       if (!plan) return;
       const data = getDayData(plan, weekIdx, dayIdx);
-      editingDayKey = data.key;
+      editingDayKey = makeDayKey(weekIdx, dayIdx);
 
       document.getElementById("dayModalTitle").textContent = `${DAY_NAMES[dayIdx]} · Tuần ${weekIdx + 1}`;
       document.getElementById("dayModalSubtitle").textContent = `Ngày ${formatDateVN(dayISO)} · Giáo án: ${plan.name}`;
@@ -1185,6 +1189,7 @@
       const plan = getActivePlan();
       if (!plan || !editingDayKey) return;
 
+      const targetKey = editingDayKey;
       const pKmStr = document.getElementById("planKmInput").value;
       const aKmStr = document.getElementById("actualKmInput").value;
 
@@ -1202,7 +1207,24 @@
         note: document.getElementById("dayNoteInput").value.trim()
       };
 
-      const nextDays = { ...(plan.days || {}), [editingDayKey]: updatedDay };
+      const nextDays = { ...(plan.days || {}), [targetKey]: updatedDay };
+      await db.collection("runlog_plans").doc(plan.id).update({
+        days: nextDays,
+        updatedAt: Date.now()
+      });
+
+      plan.days = nextDays;
+      closeDayModal();
+      renderPlanView();
+    }
+
+    async function clearCurrentDayWorkout() {
+      const plan = getActivePlan();
+      if (!plan || !editingDayKey) return;
+      const targetKey = editingDayKey;
+      const nextDays = { ...(plan.days || {}) };
+      delete nextDays[targetKey];
+
       await db.collection("runlog_plans").doc(plan.id).update({
         days: nextDays,
         updatedAt: Date.now()
@@ -1218,7 +1240,7 @@
       document.getElementById("planModalTitle").textContent = "Tạo giáo án mới";
       document.getElementById("planNameInput").value = "";
       document.getElementById("planStartDateInput").value = new Date().toISOString().slice(0, 10);
-      document.getElementById("planWeeksInput").value = "12";
+      document.getElementById("planWeeksInput").value = "15";
       document.getElementById("planGoalInput").value = "";
       document.getElementById("planModal").classList.remove("hidden");
     }
@@ -1230,7 +1252,7 @@
       document.getElementById("planModalTitle").textContent = "Chỉnh sửa giáo án";
       document.getElementById("planNameInput").value = plan.name || "";
       document.getElementById("planStartDateInput").value = plan.startDate || "";
-      document.getElementById("planWeeksInput").value = plan.weeks || 12;
+      document.getElementById("planWeeksInput").value = plan.weeks || 15;
       document.getElementById("planGoalInput").value = plan.goal || "";
       document.getElementById("planModal").classList.remove("hidden");
     }
@@ -1245,7 +1267,7 @@
       if (!currentUser) return;
       const name = document.getElementById("planNameInput").value.trim();
       const startDate = document.getElementById("planStartDateInput").value;
-      const weeks = Math.max(1, Math.min(52, parseInt(document.getElementById("planWeeksInput").value, 10) || 12));
+      const weeks = Math.max(1, Math.min(52, parseInt(document.getElementById("planWeeksInput").value, 10) || 15));
       const goal = document.getElementById("planGoalInput").value.trim();
 
       if (editingPlanId) {
