@@ -27,6 +27,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
       --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
@@ -162,6 +163,18 @@
             class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
             Đang tải...
           </span>
+
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800">
+            <button id="mainTabPlanBtn" type="button" onclick="switchMainTab('plan')"
+              class="rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition">
+              Giáo án
+            </button>
+            <button id="mainTabAnalyticsBtn" type="button" onclick="switchMainTab('analytics')"
+              class="rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+              Thống kê, phân tích
+            </button>
+          </div>
+
           <button id="modeViewBtn" type="button" onclick="setEditMode(false)"
             class="rounded-lg px-2.5 py-1 text-xs font-semibold transition border">
             Chế độ Xem
@@ -199,7 +212,8 @@
       </div>
     </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+    <!-- ================= TAB 1: GIÁO ÁN ================= -->
+    <main id="planTabView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 px-4 py-3.5 shadow-sm">
         <div id="planHeaderInfo" class="space-y-0.5">
           <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa chọn giáo án</div>
@@ -212,6 +226,10 @@
             Đồng bộ Firestore
           </span>
           <div id="editToolbar" class="hidden flex flex-wrap items-center gap-2">
+            <button type="button" onclick="openWeekQuickEntryModal()"
+              class="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-semibold text-white transition">
+              ⚡ Nhập nhanh tuần
+            </button>
             <button type="button" onclick="openPlanModal()"
               class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white transition">
               + Giáo án mới
@@ -231,13 +249,13 @@
       <section id="statsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Tổng Km Giáo Án (TT / KH)</div>
-          <div id="statTotalKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0.0 / 0.0 km</div>
+          <div id="statTotalKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0,00 / 0,00 km</div>
           <div id="statTotalPct" class="mt-0.5 text-xs font-medium text-sky-600 dark:text-sky-400 tabular-nums">0% toàn giáo án</div>
         </div>
 
         <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Km Tuần Này (TT / KH)</div>
-          <div id="statWeekKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0.0 / 0.0 km</div>
+          <div id="statWeekKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0,00 / 0,00 km</div>
           <div id="statWeekPct" class="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">0% tuần hiện tại</div>
         </div>
 
@@ -275,9 +293,109 @@
         </button>
       </div>
     </main>
+
+    <!-- ================= TAB 2: THỐNG KÊ, PHÂN TÍCH ================= -->
+    <main id="analyticsTabView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+      <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Thống kê & Phân tích chuyên môn</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Đối chiếu KH vs TT, so sánh kỳ trước và trực quan hóa bằng đồ thị</p>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800">
+            <button id="repTabDayBtn" type="button" onclick="switchReportType('day')"
+              class="rounded-lg px-3 py-1.5 text-xs font-bold bg-sky-600 text-white transition">
+              Báo cáo ngày
+            </button>
+            <button id="repTabWeekBtn" type="button" onclick="switchReportType('week')"
+              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              Báo cáo tuần
+            </button>
+            <button id="repTabMonthBtn" type="button" onclick="switchReportType('month')"
+              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              Báo cáo tháng
+            </button>
+            <button id="repTabPlanBtn" type="button" onclick="switchReportType('plan')"
+              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              Tổng hợp giáo án
+            </button>
+          </div>
+        </div>
+
+        <!-- Bộ lọc cho từng loại báo cáo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+          <!-- Bộ lọc Ngày -->
+          <div id="filterDayBox" class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Chọn ngày phân tích</label>
+            <input id="reportDateInput" type="date" onchange="renderAnalyticsReport()"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+          </div>
+
+          <!-- Bộ lọc Tuần -->
+          <div id="filterWeekBox" class="hidden space-y-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Chọn ngày trong tuần (T2 → CN)</label>
+            <input id="reportWeekAnchorInput" type="date" onchange="renderAnalyticsReport()"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+          </div>
+
+          <!-- Bộ lọc Tháng (Từ ngày đến ngày) -->
+          <div id="filterMonthBox" class="hidden sm:col-span-2 grid grid-cols-2 gap-2">
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Từ ngày (Tháng)</label>
+              <input id="reportMonthFromInput" type="date" onchange="renderAnalyticsReport()"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Đến ngày (Tháng)</label>
+              <input id="reportMonthToInput" type="date" onchange="renderAnalyticsReport()"
+                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+            </div>
+          </div>
+
+          <!-- Chọn loại đồ thị -->
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Loại đồ thị</label>
+            <select id="chartKindSelect" onchange="renderAnalyticsReport()"
+              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
+              <option value="bar">Đồ thị cột (So sánh KH / TT / Kỳ trước)</option>
+              <option value="line">Đồ thị đường (Biến thiên & xu hướng)</option>
+              <option value="mixed">Đồ thị kết hợp (Cột Km + Đường Pace)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thẻ chỉ số báo cáo -->
+      <section id="analyticsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+      <!-- Đồ thị + Phân tích chuyên môn -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 id="chartTitleLabel" class="text-sm font-bold text-slate-900 dark:text-white">Biểu đồ trực quan</h3>
+            <span id="chartPeriodBadge" class="text-xs font-semibold text-sky-600 dark:text-sky-400 tabular-nums"></span>
+          </div>
+          <div class="relative h-72 sm:h-80 w-full">
+            <canvas id="analyticsChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-3">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">Nhận định & Phân tích chuyên môn</h3>
+          <div id="analyticsCommentary" class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200"></div>
+        </div>
+      </div>
+
+      <!-- Bảng chi tiết dữ liệu / phân bổ theo loại buổi chạy -->
+      <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-3">
+        <h3 id="analyticsTableTitle" class="text-sm font-bold text-slate-900 dark:text-white">Bảng đối chiếu chi tiết</h3>
+        <div id="analyticsTableContainer" class="overflow-x-auto custom-scroll"></div>
+      </div>
+    </main>
   </div>
 
-  <!-- Modal Sửa Buổi Chạy Trong Ngày -->
+  <!-- ================= MODAL SỬA BUỔI CHẠY & SAO CHÉP NGÀY ================= -->
   <div id="dayModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
@@ -296,7 +414,7 @@
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tiêu đề buổi tập</label>
-            <input id="dayTitleInput" type="text" placeholder="Ví dụ: Easy 10km hoặc Long Run 20km"
+            <input id="dayTitleInput" type="text" placeholder="Ví dụ: Easy 10,00 km hoặc Long Run 20,00 km"
               class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
           </div>
         </div>
@@ -305,13 +423,15 @@
           <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5 bg-slate-50/70 dark:bg-slate-900/50">
             <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Kế hoạch (KH)</div>
             <div>
-              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly KH (km)</label>
-              <input id="planKmInput" type="number" step="0.01" min="0" placeholder="0"
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly KH (km — định dạng 0,00)</label>
+              <input id="planKmInput" type="text" inputmode="decimal" placeholder="0,00"
+                onblur="formatDistanceInputEl(this)"
                 class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Pace mục tiêu (mm:ss)</label>
-              <input id="planPaceInput" type="text" placeholder="5:30"
+              <input id="planPaceInput" type="text" inputmode="numeric" placeholder="05:30"
+                onblur="formatPaceInputEl(this)"
                 class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
             </div>
             <div>
@@ -324,13 +444,15 @@
           <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5 bg-emerald-500/5">
             <div class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Thực tế (TT)</div>
             <div>
-              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly thực tế (km)</label>
-              <input id="actualKmInput" type="number" step="0.01" min="0" placeholder="0"
+              <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly thực tế (km — định dạng 0,00)</label>
+              <input id="actualKmInput" type="text" inputmode="decimal" placeholder="0,00"
+                onblur="formatDistanceInputEl(this)"
                 class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
             </div>
             <div>
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Pace thực tế (mm:ss)</label>
-              <input id="actualPaceInput" type="text" placeholder="5:20"
+              <input id="actualPaceInput" type="text" inputmode="numeric" placeholder="05:20"
+                onblur="formatPaceInputEl(this)"
                 class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
             </div>
             <div>
@@ -347,7 +469,28 @@
             class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white"></textarea>
         </div>
 
-        <div class="flex items-center justify-between gap-2 pt-2">
+        <!-- Khối sao chép buổi chạy sang ngày khác -->
+        <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            Sao chép buổi chạy sang ngày khác
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
+            <select id="copyTargetDaySelect"
+              class="sm:col-span-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs text-slate-900 dark:text-white tabular-nums"></select>
+            <select id="copyScopeSelect"
+              class="sm:col-span-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs text-slate-900 dark:text-white">
+              <option value="full">Copy toàn bộ (KH + TT + Ghi chú)</option>
+              <option value="plan_only">Chỉ copy Kế hoạch (KH)</option>
+            </select>
+            <button type="button" onclick="copyCurrentDayToTarget()"
+              class="rounded-lg bg-sky-600 hover:bg-sky-500 px-3 py-2 text-xs font-semibold text-white transition">
+              Sao chép sang ngày
+            </button>
+          </div>
+          <div id="copyStatusText" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
           <button type="button" onclick="clearCurrentDayWorkout()"
             class="rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 px-3.5 py-2 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-300">
             Xóa buổi này
@@ -364,6 +507,49 @@
           </div>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL NHẬP LIỆU NHANH THEO TUẦN ================= -->
+  <div id="weekQuickModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="w-full max-w-6xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-4 sm:p-6 shadow-2xl space-y-4 my-6">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h3 id="weekQuickTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Nhập liệu nhanh theo tuần</h3>
+          <p id="weekQuickSubtitle" class="text-xs text-slate-500 dark:text-slate-400 tabular-nums"></p>
+        </div>
+        <button type="button" onclick="closeWeekQuickEntryModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+
+      <div class="overflow-x-auto custom-scroll">
+        <table class="w-full text-xs tabular-nums border-collapse min-w-[820px]">
+          <thead>
+            <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <th class="py-2 px-2 text-left">Thứ / Ngày</th>
+              <th class="py-2 px-2 text-left">Loại</th>
+              <th class="py-2 px-2 text-left">Tiêu đề</th>
+              <th class="py-2 px-2 text-right">KH (km)</th>
+              <th class="py-2 px-2 text-right">TT (km)</th>
+              <th class="py-2 px-2 text-right">Pace KH</th>
+              <th class="py-2 px-2 text-right">Pace TT</th>
+              <th class="py-2 px-2 text-right">HR TT</th>
+              <th class="py-2 px-2 text-left">Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="weekQuickTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/80"></tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" onclick="closeWeekQuickEntryModal()"
+          class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+          Hủy
+        </button>
+        <button type="button" onclick="saveWeekQuickEntry()"
+          class="rounded-xl bg-indigo-600 hover:bg-indigo-500 px-5 py-2 text-xs sm:text-sm font-semibold text-white">
+          Lưu cả tuần
+        </button>
+      </div>
     </div>
   </div>
 
@@ -469,13 +655,109 @@
     let currentUser = null;
     let currentUserProfile = null;
     let isEditMode = false;
+    let activeMainTab = "plan"; // "plan" | "analytics"
+    let activeReportType = "day"; // "day" | "week" | "month" | "plan"
     let plans = [];
     let activePlanId = "";
-    let activeWeekIndex = 0; // 0-indexed: w0 = Tuần 1, w1 = Tuần 2 ... w14 = Tuần 15
+    let activeWeekIndex = 0;
     let workoutTypes = [...DEFAULT_WORKOUT_TYPES];
-    let editingDayKey = null;
+    let editingDayMeta = null; // { weekIdx, dayIdx, dayISO, key }
     let editingPlanId = null;
+    let analyticsChartInstance = null;
 
+    // ================= ĐỊNH DẠNG SỐ & PACE CHUẨN HỆ THỐNG =================
+    function parseDistanceNum(raw) {
+      if (raw === null || raw === undefined || raw === "") return 0;
+      if (typeof raw === "number") return isFinite(raw) ? raw : 0;
+      let s = String(raw).trim().replace(/\s+/g, "");
+      if (!s) return 0;
+      // Hỗ trợ cả dấu phẩy thập phân kiểu vi-VN (1.250,50) và dấu chấm thập phân (1250.50)
+      if (s.includes(",") && s.includes(".")) {
+        s = s.replace(/\./g, "").replace(",", ".");
+      } else if (s.includes(",")) {
+        // Nếu có nhiều dấu phẩy hoặc phần sau dấu phẩy là 3 chữ số hàng nghìn
+        const parts = s.split(",");
+        if (parts.length === 2 && parts[1].length === 3 && parts[0] !== "0") {
+          s = parts[0] + parts[1];
+        } else {
+          s = s.replace(",", ".");
+        }
+      }
+      const n = parseFloat(s);
+      return isFinite(n) && n >= 0 ? n : 0;
+    }
+
+    function formatDistanceVN(num, decimals = 2) {
+      const val = typeof num === "number" ? num : parseDistanceNum(num);
+      return new Intl.NumberFormat("vi-VN", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      }).format(val);
+    }
+
+    function formatDistanceInputEl(inputEl) {
+      if (!inputEl) return;
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        inputEl.value = "";
+        return;
+      }
+      const val = parseDistanceNum(raw);
+      inputEl.value = formatDistanceVN(val, 2);
+    }
+
+    function normalizePaceStr(raw) {
+      if (!raw) return "";
+      const s = String(raw).trim();
+      if (!s) return "";
+      if (s.includes(":")) {
+        const [mPart, sPart] = s.split(":");
+        let mins = parseInt((mPart || "0").replace(/\D/g, ""), 10) || 0;
+        let secs = parseInt((sPart || "0").replace(/\D/g, ""), 10) || 0;
+        if (secs >= 60) {
+          mins += Math.floor(secs / 60);
+          secs = secs % 60;
+        }
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+      const digits = s.replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.length <= 2) {
+        return `${digits.padStart(2, "0")}:00`;
+      }
+      const secsRaw = parseInt(digits.slice(-2), 10) || 0;
+      let mins = parseInt(digits.slice(0, -2), 10) || 0;
+      let secs = secsRaw;
+      if (secs >= 60) {
+        mins += Math.floor(secs / 60);
+        secs = secs % 60;
+      }
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function formatPaceInputEl(inputEl) {
+      if (!inputEl) return;
+      const norm = normalizePaceStr(inputEl.value);
+      inputEl.value = norm;
+    }
+
+    function paceToSec(paceStr) {
+      const norm = normalizePaceStr(paceStr);
+      if (!norm) return null;
+      const [m, s] = norm.split(":").map(Number);
+      if (isNaN(m) || isNaN(s) || s >= 60) return null;
+      return m * 60 + s;
+    }
+
+    function secToPace(sec) {
+      if (!sec || !isFinite(sec) || sec <= 0) return "--:--";
+      const rounded = Math.round(sec);
+      const m = Math.floor(rounded / 60);
+      const s = rounded % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    // ================= GIAO DIỆN & CHUYỂN TAB =================
     function syncThemeButtons() {
       const isDark = document.documentElement.classList.contains("dark");
       const icon = isDark ? "☀️" : "🌙";
@@ -497,9 +779,35 @@
       localStorage.setItem("runlog_theme", nextDark ? "dark" : "light");
       syncThemeButtons();
       renderPlanView();
+      if (activeMainTab === "analytics") {
+        renderAnalyticsReport();
+      }
     }
 
     syncThemeButtons();
+
+    function switchMainTab(tab) {
+      activeMainTab = tab === "analytics" ? "analytics" : "plan";
+      const planView = document.getElementById("planTabView");
+      const analyticsView = document.getElementById("analyticsTabView");
+      const planBtn = document.getElementById("mainTabPlanBtn");
+      const anaBtn = document.getElementById("mainTabAnalyticsBtn");
+
+      if (activeMainTab === "analytics") {
+        planView.classList.add("hidden");
+        analyticsView.classList.remove("hidden");
+        anaBtn.className = "rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition";
+        planBtn.className = "rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        initAnalyticsFilterDefaults();
+        renderAnalyticsReport();
+      } else {
+        analyticsView.classList.add("hidden");
+        planView.classList.remove("hidden");
+        planBtn.className = "rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition";
+        anaBtn.className = "rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        renderPlanView();
+      }
+    }
 
     function switchAuthTab(tab) {
       const isLogin = tab === "login";
@@ -550,6 +858,7 @@
       return pass;
     }
 
+    // ================= AUTH & FIRESTORE =================
     async function handleLogin(e) {
       e.preventDefault();
       hideAuthNotices();
@@ -773,30 +1082,36 @@
       select.value = activePlanId;
       activeWeekIndex = 0;
       renderPlanView();
+      if (activeMainTab === "analytics") {
+        initAnalyticsFilterDefaults();
+        renderAnalyticsReport();
+      }
     }
 
     function handleSelectPlan(id) {
       activePlanId = id;
       activeWeekIndex = 0;
       renderPlanView();
+      if (activeMainTab === "analytics") {
+        initAnalyticsFilterDefaults();
+        renderAnalyticsReport();
+      }
     }
 
     function getActivePlan() {
       return plans.find(p => p.id === activePlanId) || null;
     }
 
+    // ================= XỬ LÝ NGÀY & KHÓA DỮ LIỆU =================
     function formatDateVN(isoDateStr) {
-      if (!isoDateStr) return "";
-      const parts = isoDateStr.split("-");
-      if (parts.length !== 3) return isoDateStr;
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return isoDateStr || "";
+      const [y, m, d] = isoDateStr.split("-");
+      return `${d}/${m}/${y}`;
     }
 
     function addDaysToISO(startISO, offsetDays) {
-      if (!startISO || !/^\d{4}-\d{2}-\d{2}$/.test(startISO)) {
-        return "2026-12-07";
-      }
-      const [y, m, d] = startISO.split("-").map(Number);
+      const base = (startISO && /^\d{4}-\d{2}-\d{2}$/.test(startISO)) ? startISO : "2026-12-07";
+      const [y, m, d] = base.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
       const yy = dt.getUTCFullYear();
       const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
@@ -804,20 +1119,20 @@
       return `${yy}-${mm}-${dd}`;
     }
 
-    function paceToSec(paceStr) {
-      if (!paceStr || typeof paceStr !== "string") return null;
-      const clean = paceStr.trim();
-      const match = clean.match(/^(\d{1,2}):([0-5]\d)$/);
-      if (!match) return null;
-      return Number(match[1]) * 60 + Number(match[2]);
+    function diffDaysISO(startISO, targetISO) {
+      const [y1, m1, d1] = startISO.split("-").map(Number);
+      const [y2, m2, d2] = targetISO.split("-").map(Number);
+      const t1 = Date.UTC(y1, m1 - 1, d1);
+      const t2 = Date.UTC(y2, m2 - 1, d2);
+      return Math.round((t2 - t1) / 86400000);
     }
 
-    function secToPace(sec) {
-      if (!sec || !isFinite(sec) || sec <= 0) return "--:--";
-      const rounded = Math.round(sec);
-      const m = Math.floor(rounded / 60);
-      const s = rounded % 60;
-      return `${m}:${String(s).padStart(2, "0")}`;
+    function getMondayOfWeekISO(isoDateStr) {
+      const [y, m, d] = isoDateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const dayOfWeek = dt.getUTCDay(); // 0=CN, 1=T2..6=T7
+      const deltaFromMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      return addDaysToISO(isoDateStr, deltaFromMonday);
     }
 
     function makeDayKey(weekIdx, dayIdx) {
@@ -830,22 +1145,40 @@
       return daysMap[key] ? { key, ...daysMap[key] } : { key };
     }
 
+    function getDayDataByISO(plan, isoDateStr) {
+      if (!plan || !plan.startDate) return null;
+      const offset = diffDaysISO(plan.startDate, isoDateStr);
+      const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
+      if (offset < 0 || offset >= totalWeeks * 7) return null;
+      const weekIdx = Math.floor(offset / 7);
+      const dayIdx = offset % 7;
+      return {
+        weekIdx,
+        dayIdx,
+        dayISO: isoDateStr,
+        ...getDayData(plan, weekIdx, dayIdx)
+      };
+    }
+
     function getPlanKm(item) {
-      return parseFloat(item.planDist ?? item.planKm) || 0;
+      return parseDistanceNum(item.planDist ?? item.planKm);
     }
 
     function getActualKm(item) {
-      return parseFloat(item.actualDist ?? item.actualKm) || 0;
+      return parseDistanceNum(item.actualDist ?? item.actualKm);
     }
 
     function getPlanHr(item) {
-      return parseInt(item.planHr, 10);
+      const v = parseInt(item.planHr, 10);
+      return isNaN(v) ? null : v;
     }
 
     function getActualHr(item) {
-      return parseInt(item.actualHr, 10);
+      const v = parseInt(item.actualHr, 10);
+      return isNaN(v) ? null : v;
     }
 
+    // ================= RENDER TAB GIÁO ÁN =================
     function renderPlanView() {
       const plan = getActivePlan();
       const emptyEl = document.getElementById("emptyState");
@@ -856,9 +1189,9 @@
           <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa có giáo án</div>
           <div class="text-xs text-slate-500 dark:text-slate-400">Tạo giáo án mới để bắt đầu theo dõi</div>
         `;
-        document.getElementById("statTotalKm").textContent = "0.0 / 0.0 km";
+        document.getElementById("statTotalKm").textContent = "0,00 / 0,00 km";
         document.getElementById("statTotalPct").textContent = "0% toàn giáo án";
-        document.getElementById("statWeekKm").textContent = "0.0 / 0.0 km";
+        document.getElementById("statWeekKm").textContent = "0,00 / 0,00 km";
         document.getElementById("statWeekPct").textContent = "0% tuần hiện tại";
         document.getElementById("statSessionCount").textContent = "0 buổi";
         document.getElementById("statWeekSessions").textContent = "Tuần này: 0 buổi";
@@ -938,10 +1271,10 @@
       const curWPct = curW.planKm > 0 ? Math.round((curW.actualKm / curW.planKm) * 100) : 0;
       const overallPace = weightedPaceKmSum > 0 ? secToPace(weightedPaceSecSum / weightedPaceKmSum) : "--:--";
 
-      document.getElementById("statTotalKm").textContent = `${totalActualKm.toFixed(1)} / ${totalPlanKm.toFixed(1)} km`;
+      document.getElementById("statTotalKm").textContent = `${formatDistanceVN(totalActualKm)} / ${formatDistanceVN(totalPlanKm)} km`;
       document.getElementById("statTotalPct").textContent = `${totalPct}% toàn giáo án`;
 
-      document.getElementById("statWeekKm").textContent = `${curW.actualKm.toFixed(1)} / ${curW.planKm.toFixed(1)} km`;
+      document.getElementById("statWeekKm").textContent = `${formatDistanceVN(curW.actualKm)} / ${formatDistanceVN(curW.planKm)} km`;
       document.getElementById("statWeekPct").textContent = `${curWPct}% Tuần ${activeWeekIndex + 1}`;
 
       document.getElementById("statSessionCount").textContent = `${totalSessions} buổi`;
@@ -963,7 +1296,7 @@
         btn.className = isSelected
           ? "shrink-0 rounded-xl bg-sky-600 text-white px-3.5 py-2 text-xs font-bold shadow-sm transition tabular-nums"
           : "shrink-0 rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-900/70 hover:border-sky-400 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 transition tabular-nums";
-        btn.innerHTML = `Tuần ${idx + 1} <span class="opacity-85 font-normal">${ws.actualKm.toFixed(1)} km</span>`;
+        btn.innerHTML = `Tuần ${idx + 1} <span class="opacity-85 font-normal">${formatDistanceVN(ws.actualKm)} km</span>`;
         weeksBar.appendChild(btn);
       });
 
@@ -989,17 +1322,19 @@
           const diff = aKm - pKm;
           const pct = Math.round((aKm / pKm) * 100);
           const sign = diff >= 0 ? "+" : "";
-          kmDiffText = `${sign}${diff.toFixed(2)} km (${pct}%)`;
+          kmDiffText = `${sign}${formatDistanceVN(diff)} km (${pct}%)`;
           kmDiffClass = diff >= 0
             ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
             : "bg-amber-500/15 text-amber-700 dark:text-amber-300";
         } else if (hasAKm) {
-          kmDiffText = `+${aKm.toFixed(2)} km`;
+          kmDiffText = `+${formatDistanceVN(aKm)} km`;
           kmDiffClass = "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300";
         }
 
-        const pPaceSec = paceToSec(data.planPace);
-        const aPaceSec = paceToSec(data.actualPace);
+        const pPaceNorm = normalizePaceStr(data.planPace);
+        const aPaceNorm = normalizePaceStr(data.actualPace);
+        const pPaceSec = paceToSec(pPaceNorm);
+        const aPaceSec = paceToSec(aPaceNorm);
         let paceDiffText = "—";
         let paceDiffClass = "text-slate-400";
         if (pPaceSec && aPaceSec) {
@@ -1017,7 +1352,7 @@
         const aHr = getActualHr(data);
         let hrDiffText = "—";
         let hrDiffClass = "text-slate-400";
-        if (!isNaN(pHr) && !isNaN(aHr)) {
+        if (pHr !== null && aHr !== null) {
           const diffHr = aHr - pHr;
           hrDiffText = `${diffHr >= 0 ? "+" : ""}${diffHr}`;
           hrDiffClass = Math.abs(diffHr) <= 5
@@ -1061,24 +1396,24 @@
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
                   <tr>
                     <td class="py-1.5 text-slate-600 dark:text-slate-300">Cự ly</td>
-                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${hasPKm ? `${pKm} km` : "—"}</td>
-                    <td class="py-1.5 text-right font-bold text-slate-900 dark:text-white">${hasAKm ? `${aKm} km` : "—"}</td>
+                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${hasPKm ? `${formatDistanceVN(pKm)} km` : "—"}</td>
+                    <td class="py-1.5 text-right font-bold text-slate-900 dark:text-white">${hasAKm ? `${formatDistanceVN(aKm)} km` : "—"}</td>
                     <td class="py-1.5 text-right">
                       <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${kmDiffClass}">${kmDiffText}</span>
                     </td>
                   </tr>
                   <tr>
                     <td class="py-1.5 text-slate-600 dark:text-slate-300">Pace TB</td>
-                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${data.planPace || "--:--"}</td>
-                    <td class="py-1.5 text-right font-bold text-sky-600 dark:text-sky-400">${data.actualPace || "--:--"}</td>
+                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${pPaceNorm || "--:--"}</td>
+                    <td class="py-1.5 text-right font-bold text-sky-600 dark:text-sky-400">${aPaceNorm || "--:--"}</td>
                     <td class="py-1.5 text-right">
                       <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${paceDiffClass}">${paceDiffText}</span>
                     </td>
                   </tr>
                   <tr>
                     <td class="py-1.5 text-slate-600 dark:text-slate-300">HR TB</td>
-                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${!isNaN(pHr) ? pHr : "—"}</td>
-                    <td class="py-1.5 text-right font-bold text-emerald-600 dark:text-emerald-400">${!isNaN(aHr) ? aHr : "—"}</td>
+                    <td class="py-1.5 text-right text-slate-500 dark:text-slate-400">${pHr !== null ? pHr : "—"}</td>
+                    <td class="py-1.5 text-right font-bold text-emerald-600 dark:text-emerald-400">${aHr !== null ? aHr : "—"}</td>
                     <td class="py-1.5 text-right">
                       <span class="inline-block rounded px-1.5 py-0.5 text-[11px] font-semibold ${hrDiffClass}">${hrDiffText}</span>
                     </td>
@@ -1112,11 +1447,11 @@
 
     function buildGoogleCalendarUrl(plan, dayData, dayISO, dayLabel, typeName) {
       const compactDate = dayISO.replace(/-/g, "");
-      const aKm = getActualKm(dayData);
-      const pKm = getPlanKm(dayData);
+      const aKm = formatDistanceVN(getActualKm(dayData));
+      const pKm = formatDistanceVN(getPlanKm(dayData));
       const title = encodeURIComponent(`[RunLog] ${dayData.title || typeName} (${dayLabel})`);
       const details = encodeURIComponent(
-        `Giáo án: ${plan.name}\nCự ly TT/KH: ${aKm} / ${pKm} km\nPace TT: ${dayData.actualPace || "--:--"}\nGhi chú: ${dayData.note || ""}`
+        `Giáo án: ${plan.name}\nCự ly TT/KH: ${aKm} / ${pKm} km\nPace TT: ${normalizePaceStr(dayData.actualPace) || "--:--"}\nGhi chú: ${dayData.note || ""}`
       );
       return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${compactDate}/${compactDate}&details=${details}`;
     }
@@ -1145,11 +1480,12 @@
       URL.revokeObjectURL(url);
     }
 
+    // ================= MODAL NGÀY & SAO CHÉP NGÀY SANG NGÀY =================
     function openDayModal(weekIdx, dayIdx, dayISO) {
       const plan = getActivePlan();
       if (!plan) return;
       const data = getDayData(plan, weekIdx, dayIdx);
-      editingDayKey = makeDayKey(weekIdx, dayIdx);
+      editingDayMeta = { weekIdx, dayIdx, dayISO, key: makeDayKey(weekIdx, dayIdx) };
 
       document.getElementById("dayModalTitle").textContent = `${DAY_NAMES[dayIdx]} · Tuần ${weekIdx + 1}`;
       document.getElementById("dayModalSubtitle").textContent = `Ngày ${formatDateVN(dayISO)} · Giáo án: ${plan.name}`;
@@ -1164,45 +1500,125 @@
       });
       sel.value = data.typeId || (workoutTypes[0] ? workoutTypes[0].id : "easy");
 
-      const pKmVal = data.planDist ?? data.planKm ?? "";
-      const aKmVal = data.actualDist ?? data.actualKm ?? "";
+      const pKmVal = getPlanKm(data);
+      const aKmVal = getActualKm(data);
 
       document.getElementById("dayTitleInput").value = data.title || "";
-      document.getElementById("planKmInput").value = pKmVal;
-      document.getElementById("planPaceInput").value = data.planPace || "";
+      document.getElementById("planKmInput").value = pKmVal > 0 ? formatDistanceVN(pKmVal) : "";
+      document.getElementById("planPaceInput").value = normalizePaceStr(data.planPace);
       document.getElementById("planHrInput").value = data.planHr ?? "";
-      document.getElementById("actualKmInput").value = aKmVal;
-      document.getElementById("actualPaceInput").value = data.actualPace || "";
+      document.getElementById("actualKmInput").value = aKmVal > 0 ? formatDistanceVN(aKmVal) : "";
+      document.getElementById("actualPaceInput").value = normalizePaceStr(data.actualPace);
       document.getElementById("actualHrInput").value = data.actualHr ?? "";
       document.getElementById("dayNoteInput").value = data.note || "";
+      document.getElementById("copyStatusText").textContent = "";
 
+      populateCopyTargetOptions(plan, weekIdx, dayIdx);
       document.getElementById("dayModal").classList.remove("hidden");
     }
 
+    function populateCopyTargetOptions(plan, curWeekIdx, curDayIdx) {
+      const targetSel = document.getElementById("copyTargetDaySelect");
+      targetSel.innerHTML = "";
+      const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
+
+      // Ưu tiên liệt kê các ngày trong tuần hiện tại trước, sau đó là các ngày khác trong giáo án
+      for (let w = 0; w < totalWeeks; w++) {
+        for (let d = 0; d < 7; d++) {
+          if (w === curWeekIdx && d === curDayIdx) continue;
+          const iso = addDaysToISO(plan.startDate, w * 7 + d);
+          const opt = document.createElement("option");
+          opt.value = `${w}|${d}|${iso}`;
+          const tag = w === curWeekIdx ? "[Cùng tuần] " : "";
+          opt.textContent = `${tag}T${w + 1} - ${DAY_NAMES[d]} (${formatDateVN(iso)})`;
+          targetSel.appendChild(opt);
+        }
+      }
+    }
+
+    async function copyCurrentDayToTarget() {
+      const plan = getActivePlan();
+      if (!plan || !editingDayMeta) return;
+      const rawTarget = document.getElementById("copyTargetDaySelect").value;
+      if (!rawTarget) return;
+
+      const [tWStr, tDStr, tISO] = rawTarget.split("|");
+      const targetWeekIdx = parseInt(tWStr, 10);
+      const targetDayIdx = parseInt(tDStr, 10);
+      const targetKey = makeDayKey(targetWeekIdx, targetDayIdx);
+      const scope = document.getElementById("copyScopeSelect").value;
+
+      const pKmNum = parseDistanceNum(document.getElementById("planKmInput").value);
+      const aKmNum = parseDistanceNum(document.getElementById("actualKmInput").value);
+      const pPaceNorm = normalizePaceStr(document.getElementById("planPaceInput").value);
+      const aPaceNorm = normalizePaceStr(document.getElementById("actualPaceInput").value);
+
+      const existingTarget = getDayData(plan, targetWeekIdx, targetDayIdx);
+
+      const payload = scope === "plan_only"
+        ? {
+            ...existingTarget,
+            typeId: document.getElementById("dayTypeSelect").value,
+            title: document.getElementById("dayTitleInput").value.trim(),
+            planDist: pKmNum,
+            planKm: pKmNum,
+            planPace: pPaceNorm,
+            planHr: document.getElementById("planHrInput").value
+          }
+        : {
+            typeId: document.getElementById("dayTypeSelect").value,
+            title: document.getElementById("dayTitleInput").value.trim(),
+            planDist: pKmNum,
+            planKm: pKmNum,
+            planPace: pPaceNorm,
+            planHr: document.getElementById("planHrInput").value,
+            actualDist: aKmNum,
+            actualKm: aKmNum,
+            actualPace: aPaceNorm,
+            actualHr: document.getElementById("actualHrInput").value,
+            note: document.getElementById("dayNoteInput").value.trim()
+          };
+
+      delete payload.key;
+
+      const nextDays = { ...(plan.days || {}), [targetKey]: payload };
+      await db.collection("runlog_plans").doc(plan.id).update({
+        days: nextDays,
+        updatedAt: Date.now()
+      });
+
+      plan.days = nextDays;
+      document.getElementById("copyStatusText").textContent =
+        `Đã sao chép sang Tuần ${targetWeekIdx + 1} · ${DAY_NAMES[targetDayIdx]} (${formatDateVN(tISO)}).`;
+      renderPlanView();
+    }
+
     function closeDayModal() {
-      editingDayKey = null;
+      editingDayMeta = null;
       document.getElementById("dayModal").classList.add("hidden");
     }
 
     async function saveDayWorkout(e) {
       e.preventDefault();
       const plan = getActivePlan();
-      if (!plan || !editingDayKey) return;
+      if (!plan || !editingDayMeta) return;
 
-      const targetKey = editingDayKey;
-      const pKmStr = document.getElementById("planKmInput").value;
-      const aKmStr = document.getElementById("actualKmInput").value;
+      const targetKey = editingDayMeta.key;
+      const pKmNum = parseDistanceNum(document.getElementById("planKmInput").value);
+      const aKmNum = parseDistanceNum(document.getElementById("actualKmInput").value);
+      const pPaceNorm = normalizePaceStr(document.getElementById("planPaceInput").value);
+      const aPaceNorm = normalizePaceStr(document.getElementById("actualPaceInput").value);
 
       const updatedDay = {
         typeId: document.getElementById("dayTypeSelect").value,
         title: document.getElementById("dayTitleInput").value.trim(),
-        planDist: pKmStr,
-        planKm: pKmStr,
-        planPace: document.getElementById("planPaceInput").value.trim(),
+        planDist: pKmNum,
+        planKm: pKmNum,
+        planPace: pPaceNorm,
         planHr: document.getElementById("planHrInput").value,
-        actualDist: aKmStr,
-        actualKm: aKmStr,
-        actualPace: document.getElementById("actualPaceInput").value.trim(),
+        actualDist: aKmNum,
+        actualKm: aKmNum,
+        actualPace: aPaceNorm,
         actualHr: document.getElementById("actualHrInput").value,
         note: document.getElementById("dayNoteInput").value.trim()
       };
@@ -1220,8 +1636,8 @@
 
     async function clearCurrentDayWorkout() {
       const plan = getActivePlan();
-      if (!plan || !editingDayKey) return;
-      const targetKey = editingDayKey;
+      if (!plan || !editingDayMeta) return;
+      const targetKey = editingDayMeta.key;
       const nextDays = { ...(plan.days || {}) };
       delete nextDays[targetKey];
 
@@ -1235,6 +1651,800 @@
       renderPlanView();
     }
 
+    // ================= NHẬP LIỆU NHANH THEO TUẦN =================
+    function openWeekQuickEntryModal() {
+      const plan = getActivePlan();
+      if (!plan) return;
+      const wIdx = activeWeekIndex;
+      const weekStart = addDaysToISO(plan.startDate, wIdx * 7);
+      const weekEnd = addDaysToISO(plan.startDate, wIdx * 7 + 6);
+
+      document.getElementById("weekQuickTitle").textContent = `Nhập liệu nhanh — Tuần ${wIdx + 1}`;
+      document.getElementById("weekQuickSubtitle").textContent =
+        `${plan.name} · ${formatDateVN(weekStart)} - ${formatDateVN(weekEnd)}`;
+
+      const tbody = document.getElementById("weekQuickTableBody");
+      tbody.innerHTML = "";
+
+      for (let d = 0; d < 7; d++) {
+        const dayISO = addDaysToISO(plan.startDate, wIdx * 7 + d);
+        const data = getDayData(plan, wIdx, d);
+        const pKm = getPlanKm(data);
+        const aKm = getActualKm(data);
+        const curTypeId = data.typeId || (workoutTypes[0] ? workoutTypes[0].id : "easy");
+
+        const typeOptionsHtml = workoutTypes.map(t =>
+          `<option value="${t.id}" ${t.id === curTypeId ? "selected" : ""}>${escapeHtml(t.name)}</option>`
+        ).join("");
+
+        const tr = document.createElement("tr");
+        tr.dataset.dayIdx = String(d);
+        tr.innerHTML = `
+          <td class="py-1.5 px-2 font-semibold whitespace-nowrap text-slate-900 dark:text-white">
+            ${DAY_NAMES[d]} <span class="text-slate-500 dark:text-slate-400 font-normal">${formatDateVN(dayISO).slice(0, 5)}</span>
+          </td>
+          <td class="py-1.5 px-2">
+            <select data-field="typeId" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-900 dark:text-white">
+              ${typeOptionsHtml}
+            </select>
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="title" type="text" value="${escapeHtml(data.title || "")}" placeholder="Tên buổi"
+              class="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-900 dark:text-white" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="planKm" type="text" inputmode="decimal" value="${pKm > 0 ? formatDistanceVN(pKm) : ""}" placeholder="0,00"
+              onblur="formatDistanceInputEl(this)"
+              class="w-20 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums text-slate-900 dark:text-white" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="actualKm" type="text" inputmode="decimal" value="${aKm > 0 ? formatDistanceVN(aKm) : ""}" placeholder="0,00"
+              onblur="formatDistanceInputEl(this)"
+              class="w-20 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums font-semibold text-slate-900 dark:text-white" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="planPace" type="text" inputmode="numeric" value="${normalizePaceStr(data.planPace)}" placeholder="05:30"
+              onblur="formatPaceInputEl(this)"
+              class="w-16 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums text-slate-900 dark:text-white" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="actualPace" type="text" inputmode="numeric" value="${normalizePaceStr(data.actualPace)}" placeholder="05:20"
+              onblur="formatPaceInputEl(this)"
+              class="w-16 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums font-semibold text-sky-600 dark:text-sky-400" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="actualHr" type="number" min="0" value="${data.actualHr ?? ""}" placeholder="135"
+              class="w-16 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums text-slate-900 dark:text-white" />
+          </td>
+          <td class="py-1.5 px-2">
+            <input data-field="note" type="text" value="${escapeHtml(data.note || "")}" placeholder="Ghi chú..."
+              class="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-900 dark:text-white" />
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      document.getElementById("weekQuickModal").classList.remove("hidden");
+    }
+
+    function closeWeekQuickEntryModal() {
+      document.getElementById("weekQuickModal").classList.add("hidden");
+    }
+
+    async function saveWeekQuickEntry() {
+      const plan = getActivePlan();
+      if (!plan) return;
+      const wIdx = activeWeekIndex;
+      const rows = document.querySelectorAll("#weekQuickTableBody tr");
+      const nextDays = { ...(plan.days || {}) };
+
+      rows.forEach(tr => {
+        const dIdx = parseInt(tr.dataset.dayIdx, 10);
+        const key = makeDayKey(wIdx, dIdx);
+        const prev = nextDays[key] || {};
+
+        const typeId = tr.querySelector('[data-field="typeId"]').value;
+        const title = tr.querySelector('[data-field="title"]').value.trim();
+        const pKm = parseDistanceNum(tr.querySelector('[data-field="planKm"]').value);
+        const aKm = parseDistanceNum(tr.querySelector('[data-field="actualKm"]').value);
+        const pPace = normalizePaceStr(tr.querySelector('[data-field="planPace"]').value);
+        const aPace = normalizePaceStr(tr.querySelector('[data-field="actualPace"]').value);
+        const aHr = tr.querySelector('[data-field="actualHr"]').value.trim();
+        const note = tr.querySelector('[data-field="note"]').value.trim();
+
+        const hasAnyContent = Boolean(title || pKm > 0 || aKm > 0 || pPace || aPace || aHr || note);
+        if (hasAnyContent) {
+          nextDays[key] = {
+            ...prev,
+            typeId,
+            title,
+            planDist: pKm,
+            planKm: pKm,
+            planPace: pPace,
+            actualDist: aKm,
+            actualKm: aKm,
+            actualPace: aPace,
+            actualHr: aHr,
+            note
+          };
+        } else if (nextDays[key]) {
+          delete nextDays[key];
+        }
+      });
+
+      await db.collection("runlog_plans").doc(plan.id).update({
+        days: nextDays,
+        updatedAt: Date.now()
+      });
+
+      plan.days = nextDays;
+      closeWeekQuickEntryModal();
+      renderPlanView();
+      if (activeMainTab === "analytics") {
+        renderAnalyticsReport();
+      }
+    }
+
+    // ================= THỐNG KÊ, PHÂN TÍCH (4 BÁO CÁO + ĐỒ THỊ) =================
+    function switchReportType(repType) {
+      activeReportType = repType;
+      const mapBtns = {
+        day: "repTabDayBtn",
+        week: "repTabWeekBtn",
+        month: "repTabMonthBtn",
+        plan: "repTabPlanBtn"
+      };
+
+      Object.entries(mapBtns).forEach(([k, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (k === repType) {
+          btn.className = "rounded-lg px-3 py-1.5 text-xs font-bold bg-sky-600 text-white transition";
+        } else {
+          btn.className = "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition";
+        }
+      });
+
+      document.getElementById("filterDayBox").classList.toggle("hidden", repType !== "day");
+      document.getElementById("filterWeekBox").classList.toggle("hidden", repType !== "week");
+      document.getElementById("filterMonthBox").classList.toggle("hidden", repType !== "month");
+
+      renderAnalyticsReport();
+    }
+
+    function initAnalyticsFilterDefaults() {
+      const plan = getActivePlan();
+      const baseDate = (plan && plan.startDate && /^\d{4}-\d{2}-\d{2}$/.test(plan.startDate))
+        ? plan.startDate
+        : "2026-12-07";
+
+      const dayEl = document.getElementById("reportDateInput");
+      const weekEl = document.getElementById("reportWeekAnchorInput");
+      const mFromEl = document.getElementById("reportMonthFromInput");
+      const mToEl = document.getElementById("reportMonthToInput");
+
+      if (!dayEl.value) dayEl.value = baseDate;
+      if (!weekEl.value) weekEl.value = baseDate;
+
+      if (!mFromEl.value || !mToEl.value) {
+        const [y, m] = baseDate.split("-").map(Number);
+        const firstISO = `${y}-${String(m).padStart(2, "0")}-01`;
+        const lastDayObj = new Date(Date.UTC(y, m, 0));
+        const lastISO = `${y}-${String(m).padStart(2, "0")}-${String(lastDayObj.getUTCDate()).padStart(2, "0")}`;
+        mFromEl.value = firstISO;
+        mToEl.value = lastISO;
+      }
+    }
+
+    function summarizeDateRange(plan, startISO, endISO) {
+      let planKm = 0;
+      let actualKm = 0;
+      let sessions = 0;
+      let paceSecWeighted = 0;
+      let paceKmWeighted = 0;
+      let hrWeighted = 0;
+      let hrKmWeighted = 0;
+      const byType = {};
+
+      const daysCount = diffDaysISO(startISO, endISO);
+      for (let i = 0; i <= daysCount; i++) {
+        const iso = addDaysToISO(startISO, i);
+        const info = getDayDataByISO(plan, iso);
+        if (!info) continue;
+
+        const pKm = getPlanKm(info);
+        const aKm = getActualKm(info);
+        const pSec = paceToSec(info.actualPace);
+        const aHr = getActualHr(info);
+        const tId = info.typeId || "easy";
+
+        planKm += pKm;
+        actualKm += aKm;
+        if (aKm > 0) {
+          sessions += 1;
+          if (pSec) {
+            paceSecWeighted += pSec * aKm;
+            paceKmWeighted += aKm;
+          }
+          if (aHr !== null) {
+            hrWeighted += aHr * aKm;
+            hrKmWeighted += aKm;
+          }
+        }
+
+        if (!byType[tId]) {
+          byType[tId] = { typeId: tId, planKm: 0, actualKm: 0, sessions: 0, paceSecW: 0, paceKmW: 0 };
+        }
+        byType[tId].planKm += pKm;
+        byType[tId].actualKm += aKm;
+        if (aKm > 0) {
+          byType[tId].sessions += 1;
+          if (pSec) {
+            byType[tId].paceSecW += pSec * aKm;
+            byType[tId].paceKmW += aKm;
+          }
+        }
+      }
+
+      return {
+        planKm,
+        actualKm,
+        sessions,
+        avgPaceSec: paceKmWeighted > 0 ? paceSecWeighted / paceKmWeighted : null,
+        avgPaceStr: paceKmWeighted > 0 ? secToPace(paceSecWeighted / paceKmWeighted) : "--:--",
+        avgHr: hrKmWeighted > 0 ? Math.round(hrWeighted / hrKmWeighted) : null,
+        byType
+      };
+    }
+
+    function renderAnalyticsReport() {
+      const plan = getActivePlan();
+      const kpiGrid = document.getElementById("analyticsKpiGrid");
+      const commentary = document.getElementById("analyticsCommentary");
+      const tableBox = document.getElementById("analyticsTableContainer");
+
+      if (!plan) {
+        kpiGrid.innerHTML = `<div class="col-span-full text-sm text-slate-500">Chưa có giáo án để thống kê.</div>`;
+        commentary.innerHTML = `<p>Vui lòng chọn hoặc tạo giáo án trước.</p>`;
+        tableBox.innerHTML = "";
+        return;
+      }
+
+      const chartKind = document.getElementById("chartKindSelect").value;
+      let chartLabels = [];
+      let chartPlanSeries = [];
+      let chartActualSeries = [];
+      let chartPaceSeries = [];
+      let periodBadgeText = "";
+      let tableTitleText = "Bảng đối chiếu chi tiết";
+      let kpis = [];
+      let insights = [];
+      let tableHtml = "";
+
+      if (activeReportType === "day") {
+        const targetISO = document.getElementById("reportDateInput").value || plan.startDate;
+        const prevWeekSameDayISO = addDaysToISO(targetISO, -7);
+        const curDay = getDayDataByISO(plan, targetISO) || {};
+        const prevDay = getDayDataByISO(plan, prevWeekSameDayISO) || {};
+
+        const pKm = getPlanKm(curDay);
+        const aKm = getActualKm(curDay);
+        const prevAKm = getActualKm(prevDay);
+        const diffPlanKm = aKm - pKm;
+        const diffPrevKm = aKm - prevAKm;
+
+        const pPace = normalizePaceStr(curDay.planPace);
+        const aPace = normalizePaceStr(curDay.actualPace);
+        const aHr = getActualHr(curDay);
+
+        periodBadgeText = `Ngày ${formatDateVN(targetISO)} (vs T2 tuần trước: ${formatDateVN(prevWeekSameDayISO)})`;
+        tableTitleText = `Đối chiếu chi tiết ngày ${formatDateVN(targetISO)} & cùng thứ tuần trước`;
+
+        kpis = [
+          {
+            label: "Cự ly TT / KH",
+            val: `${formatDistanceVN(aKm)} / ${formatDistanceVN(pKm)} km`,
+            sub: `Chênh KH: ${diffPlanKm >= 0 ? "+" : ""}${formatDistanceVN(diffPlanKm)} km`
+          },
+          {
+            label: "So cùng thứ tuần trước",
+            val: `${diffPrevKm >= 0 ? "+" : ""}${formatDistanceVN(diffPrevKm)} km`,
+            sub: `Tuần trước: ${formatDistanceVN(prevAKm)} km`
+          },
+          {
+            label: "Pace TT / KH",
+            val: `${aPace || "--:--"} / ${pPace || "--:--"}`,
+            sub: "Đơn vị phút:giây /km"
+          },
+          {
+            label: "Nhịp tim TB (TT)",
+            val: aHr !== null ? `${aHr} bpm` : "—",
+            sub: curDay.title || "Buổi chạy ngày"
+          }
+        ];
+
+        // Chuỗi 7 ngày gần nhất quanh ngày chọn để vẽ đồ thị
+        for (let offset = -6; offset <= 0; offset++) {
+          const dISO = addDaysToISO(targetISO, offset);
+          const item = getDayDataByISO(plan, dISO) || {};
+          chartLabels.push(formatDateVN(dISO).slice(0, 5));
+          chartPlanSeries.push(getPlanKm(item));
+          chartActualSeries.push(getActualKm(item));
+          chartPaceSeries.push(paceToSec(item.actualPace));
+        }
+
+        insights = [
+          `<strong>Khối lượng ngày ${formatDateVN(targetISO)}:</strong> Thực tế đạt <strong>${formatDistanceVN(aKm)} km</strong> so với kế hoạch <strong>${formatDistanceVN(pKm)} km</strong> (${pKm > 0 ? Math.round((aKm / pKm) * 100) : 0}%).`,
+          `<strong>Đối chiếu cùng thứ tuần trước (${formatDateVN(prevWeekSameDayISO)}):</strong> ${diffPrevKm >= 0 ? `Tăng <strong>+${formatDistanceVN(diffPrevKm)} km</strong>` : `Giảm <strong>${formatDistanceVN(diffPrevKm)} km</strong>`} so với buổi tương ứng tuần trước.`,
+          `<strong>Pace & Nhịp tim:</strong> Pace thực tế <strong>${aPace || "--:--"} /km</strong> (KH: ${pPace || "--:--"} /km), HR trung bình <strong>${aHr !== null ? `${aHr} bpm` : "chưa ghi"}</strong>.${curDay.note ? ` Ghi chú: "${escapeHtml(curDay.note)}".` : ""}`
+        ];
+
+        tableHtml = `
+          <table class="w-full text-xs tabular-nums border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 text-left">Chỉ tiêu</th>
+                <th class="py-2 text-right">Kế hoạch (KH)</th>
+                <th class="py-2 text-right">Thực tế (TT)</th>
+                <th class="py-2 text-right">Chênh KH</th>
+                <th class="py-2 text-right">Cùng thứ tuần trước</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+              <tr>
+                <td class="py-2 font-semibold">Cự ly (km)</td>
+                <td class="py-2 text-right">${formatDistanceVN(pKm)} km</td>
+                <td class="py-2 text-right font-bold text-slate-900 dark:text-white">${formatDistanceVN(aKm)} km</td>
+                <td class="py-2 text-right">${diffPlanKm >= 0 ? "+" : ""}${formatDistanceVN(diffPlanKm)} km</td>
+                <td class="py-2 text-right">${formatDistanceVN(prevAKm)} km</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold">Pace (/km)</td>
+                <td class="py-2 text-right">${pPace || "--:--"}</td>
+                <td class="py-2 text-right font-bold text-sky-600 dark:text-sky-400">${aPace || "--:--"}</td>
+                <td class="py-2 text-right">—</td>
+                <td class="py-2 text-right">${normalizePaceStr(prevDay.actualPace) || "--:--"}</td>
+              </tr>
+              <tr>
+                <td class="py-2 font-semibold">Nhịp tim TB</td>
+                <td class="py-2 text-right">${getPlanHr(curDay) ?? "—"}</td>
+                <td class="py-2 text-right font-bold text-emerald-600 dark:text-emerald-400">${aHr ?? "—"}</td>
+                <td class="py-2 text-right">—</td>
+                <td class="py-2 text-right">${getActualHr(prevDay) ?? "—"}</td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      } else if (activeReportType === "week") {
+        const anchorISO = document.getElementById("reportWeekAnchorInput").value || plan.startDate;
+        const weekStartISO = getMondayOfWeekISO(anchorISO);
+        const weekEndISO = addDaysToISO(weekStartISO, 6);
+        const prevWeekStartISO = addDaysToISO(weekStartISO, -7);
+        const prevWeekEndISO = addDaysToISO(weekStartISO, -1);
+
+        const curW = summarizeDateRange(plan, weekStartISO, weekEndISO);
+        const prevW = summarizeDateRange(plan, prevWeekStartISO, prevWeekEndISO);
+        const diffWeekKm = curW.actualKm - prevW.actualKm;
+        const pctPlan = curW.planKm > 0 ? Math.round((curW.actualKm / curW.planKm) * 100) : 0;
+
+        periodBadgeText = `Tuần ${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)} (vs tuần trước)`;
+        tableTitleText = `Biến thiên 7 ngày trong tuần (${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)})`;
+
+        kpis = [
+          {
+            label: "Tổng Km Tuần (TT / KH)",
+            val: `${formatDistanceVN(curW.actualKm)} / ${formatDistanceVN(curW.planKm)} km`,
+            sub: `${pctPlan}% kế hoạch tuần`
+          },
+          {
+            label: "So với tuần liền trước",
+            val: `${diffWeekKm >= 0 ? "+" : ""}${formatDistanceVN(diffWeekKm)} km`,
+            sub: `Tuần trước: ${formatDistanceVN(prevW.actualKm)} km`
+          },
+          {
+            label: "Pace TB Tuần",
+            val: `${curW.avgPaceStr} /km`,
+            sub: `Tuần trước: ${prevW.avgPaceStr} /km`
+          },
+          {
+            label: "Số buổi chạy",
+            val: `${curW.sessions} buổi`,
+            sub: `Tuần trước: ${prevW.sessions} buổi`
+          }
+        ];
+
+        const dayRowsHtml = [];
+        for (let d = 0; d < 7; d++) {
+          const dISO = addDaysToISO(weekStartISO, d);
+          const item = getDayDataByISO(plan, dISO) || {};
+          const dPKm = getPlanKm(item);
+          const dAKm = getActualKm(item);
+          const dPace = normalizePaceStr(item.actualPace);
+          chartLabels.push(`${DAY_NAMES[d].replace("Thứ ", "T")} (${formatDateVN(dISO).slice(0, 5)})`);
+          chartPlanSeries.push(dPKm);
+          chartActualSeries.push(dAKm);
+          chartPaceSeries.push(paceToSec(dPace));
+
+          dayRowsHtml.push(`
+            <tr>
+              <td class="py-1.5 font-semibold">${DAY_NAMES[d]} (${formatDateVN(dISO)})</td>
+              <td class="py-1.5">${escapeHtml(item.title || "—")}</td>
+              <td class="py-1.5 text-right">${formatDistanceVN(dPKm)} km</td>
+              <td class="py-1.5 text-right font-bold">${formatDistanceVN(dAKm)} km</td>
+              <td class="py-1.5 text-right text-sky-600 dark:text-sky-400">${dPace || "--:--"}</td>
+              <td class="py-1.5 text-right">${getActualHr(item) ?? "—"}</td>
+            </tr>
+          `);
+        }
+
+        insights = [
+          `<strong>Khối lượng tuần (${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)}):</strong> Đạt <strong>${formatDistanceVN(curW.actualKm)} km</strong> / <strong>${formatDistanceVN(curW.planKm)} km</strong> KH (<strong>${pctPlan}%</strong>) qua <strong>${curW.sessions}</strong> buổi chạy.`,
+          `<strong>So với tuần liền trước:</strong> ${diffWeekKm >= 0 ? `Tăng khối lượng <strong>+${formatDistanceVN(diffWeekKm)} km</strong>` : `Giảm tải <strong>${formatDistanceVN(diffWeekKm)} km</strong>`} so với mốc <strong>${formatDistanceVN(prevW.actualKm)} km</strong> của tuần trước.`,
+          `<strong>Hiệu suất tốc độ & nhịp tim:</strong> Pace bình quân gia quyền theo km đạt <strong>${curW.avgPaceStr} /km</strong>, nhịp tim trung bình <strong>${curW.avgHr !== null ? `${curW.avgHr} bpm` : "—"}</strong>.`
+        ];
+
+        tableHtml = `
+          <table class="w-full text-xs tabular-nums border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 text-left">Ngày</th>
+                <th class="py-2 text-left">Buổi tập</th>
+                <th class="py-2 text-right">KH</th>
+                <th class="py-2 text-right">TT</th>
+                <th class="py-2 text-right">Pace TT</th>
+                <th class="py-2 text-right">HR TT</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">${dayRowsHtml.join("")}</tbody>
+          </table>
+        `;
+      } else if (activeReportType === "month") {
+        const fromISO = document.getElementById("reportMonthFromInput").value || plan.startDate;
+        const toISO = document.getElementById("reportMonthToInput").value || addDaysToISO(fromISO, 29);
+        const startM = fromISO <= toISO ? fromISO : toISO;
+        const endM = fromISO <= toISO ? toISO : fromISO;
+
+        // Tháng liền trước tương ứng độ dài khoảng ngày
+        const spanDays = Math.max(1, diffDaysISO(startM, endM) + 1);
+        const prevEndM = addDaysToISO(startM, -1);
+        const prevStartM = addDaysToISO(prevEndM, -(spanDays - 1));
+
+        const curM = summarizeDateRange(plan, startM, endM);
+        const prevM = summarizeDateRange(plan, prevStartM, prevEndM);
+        const diffMonthKm = curM.actualKm - prevM.actualKm;
+        const pctM = curM.planKm > 0 ? Math.round((curM.actualKm / curM.planKm) * 100) : 0;
+
+        // Tách các tuần trong khung tháng: tuần đầu bắt đầu từ startM đến Chủ Nhật của tuần đó
+        const subWeeks = [];
+        let cursor = startM;
+        let wCounter = 1;
+        while (cursor <= endM) {
+          const [cy, cm, cd] = cursor.split("-").map(Number);
+          const dt = new Date(Date.UTC(cy, cm - 1, cd));
+          const dow = dt.getUTCDay(); // 0 = CN
+          const daysUntilSun = dow === 0 ? 0 : 7 - dow;
+          const proposedEnd = addDaysToISO(cursor, daysUntilSun);
+          const subEnd = proposedEnd <= endM ? proposedEnd : endM;
+          const stats = summarizeDateRange(plan, cursor, subEnd);
+          subWeeks.push({
+            label: `Tuần ${wCounter} (${formatDateVN(cursor).slice(0, 5)}-${formatDateVN(subEnd).slice(0, 5)})`,
+            startISO: cursor,
+            endISO: subEnd,
+            ...stats
+          });
+          cursor = addDaysToISO(subEnd, 1);
+          wCounter += 1;
+        }
+
+        periodBadgeText = `Từ ${formatDateVN(startM)} đến ${formatDateVN(endM)} (${subWeeks.length} tuần con)`;
+        tableTitleText = `Biến thiên từng tuần trong kỳ tháng (${formatDateVN(startM)} - ${formatDateVN(endM)})`;
+
+        kpis = [
+          {
+            label: "Tổng Km Tháng (TT / KH)",
+            val: `${formatDistanceVN(curM.actualKm)} / ${formatDistanceVN(curM.planKm)} km`,
+            sub: `${pctM}% kế hoạch kỳ tháng`
+          },
+          {
+            label: "So với kỳ trước",
+            val: `${diffMonthKm >= 0 ? "+" : ""}${formatDistanceVN(diffMonthKm)} km`,
+            sub: `Kỳ trước: ${formatDistanceVN(prevM.actualKm)} km`
+          },
+          {
+            label: "Pace TB Kỳ Tháng",
+            val: `${curM.avgPaceStr} /km`,
+            sub: `Kỳ trước: ${prevM.avgPaceStr} /km`
+          },
+          {
+            label: "Số buổi / Tuần con",
+            val: `${curM.sessions} buổi / ${subWeeks.length}w`,
+            sub: `HR TB: ${curM.avgHr !== null ? `${curM.avgHr} bpm` : "—"}`
+          }
+        ];
+
+        subWeeks.forEach(sw => {
+          chartLabels.push(sw.label);
+          chartPlanSeries.push(sw.planKm);
+          chartActualSeries.push(sw.actualKm);
+          chartPaceSeries.push(sw.avgPaceSec);
+        });
+
+        insights = [
+          `<strong>Tổng khối lượng kỳ tháng (${formatDateVN(startM)} - ${formatDateVN(endM)}):</strong> Đạt <strong>${formatDistanceVN(curM.actualKm)} km</strong> / <strong>${formatDistanceVN(curM.planKm)} km</strong> KH (<strong>${pctM}%</strong>).`,
+          `<strong>Quy tắc chia tuần trong tháng:</strong> Tuần 1 tính từ ngày đầu kỳ (<strong>${formatDateVN(startM)}</strong>) đến Chủ Nhật gần nhất, các tuần tiếp theo trọn tuần T2–CN.`,
+          `<strong>So sánh kỳ liền trước:</strong> ${diffMonthKm >= 0 ? `Tăng <strong>+${formatDistanceVN(diffMonthKm)} km</strong>` : `Giảm <strong>${formatDistanceVN(diffMonthKm)} km</strong>`} so với kỳ trước (${formatDistanceVN(prevM.actualKm)} km), pace trung bình <strong>${curM.avgPaceStr} /km</strong>.`
+        ];
+
+        const swRows = subWeeks.map(sw => `
+          <tr>
+            <td class="py-1.5 font-semibold">${escapeHtml(sw.label)}</td>
+            <td class="py-1.5 text-right">${formatDistanceVN(sw.planKm)} km</td>
+            <td class="py-1.5 text-right font-bold">${formatDistanceVN(sw.actualKm)} km</td>
+            <td class="py-1.5 text-right">${sw.planKm > 0 ? `${Math.round((sw.actualKm / sw.planKm) * 100)}%` : "—"}</td>
+            <td class="py-1.5 text-right text-sky-600 dark:text-sky-400">${sw.avgPaceStr}</td>
+            <td class="py-1.5 text-right">${sw.sessions} buổi</td>
+          </tr>
+        `).join("");
+
+        tableHtml = `
+          <table class="w-full text-xs tabular-nums border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 text-left">Tuần trong tháng</th>
+                <th class="py-2 text-right">KH</th>
+                <th class="py-2 text-right">TT</th>
+                <th class="py-2 text-right">% KH</th>
+                <th class="py-2 text-right">Pace TB</th>
+                <th class="py-2 text-right">Số buổi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">${swRows}</tbody>
+          </table>
+        `;
+      } else {
+        // BÁO CÁO TỔNG HỢP TOÀN BỘ GIÁO ÁN
+        const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
+        const allStart = plan.startDate;
+        const allEnd = addDaysToISO(plan.startDate, totalWeeks * 7 - 1);
+        const overall = summarizeDateRange(plan, allStart, allEnd);
+        const pctAll = overall.planKm > 0 ? Math.round((overall.actualKm / overall.planKm) * 100) : 0;
+
+        periodBadgeText = `${plan.name} · ${totalWeeks} tuần (${formatDateVN(allStart)} - ${formatDateVN(allEnd)})`;
+        tableTitleText = `Phân bổ theo loại buổi chạy — Toàn giáo án`;
+
+        kpis = [
+          {
+            label: "Tổng Km Giáo Án (TT / KH)",
+            val: `${formatDistanceVN(overall.actualKm)} / ${formatDistanceVN(overall.planKm)} km`,
+            sub: `${pctAll}% toàn giáo án`
+          },
+          {
+            label: "Tổng số buổi chạy",
+            val: `${overall.sessions} buổi`,
+            sub: `Trong ${totalWeeks} tuần giáo án`
+          },
+          {
+            label: "Pace TB Toàn Giáo Án",
+            val: `${overall.avgPaceStr} /km`,
+            sub: `HR TB: ${overall.avgHr !== null ? `${overall.avgHr} bpm` : "—"}`
+          },
+          {
+            label: "Còn lại theo KH",
+            val: `${formatDistanceVN(Math.max(0, overall.planKm - overall.actualKm))} km`,
+            sub: `Mục tiêu: ${plan.goal || "Chạy bộ"}`
+          }
+        ];
+
+        for (let w = 0; w < totalWeeks; w++) {
+          const wStart = addDaysToISO(plan.startDate, w * 7);
+          const wEnd = addDaysToISO(plan.startDate, w * 7 + 6);
+          const wStats = summarizeDateRange(plan, wStart, wEnd);
+          chartLabels.push(`Tuần ${w + 1}`);
+          chartPlanSeries.push(wStats.planKm);
+          chartActualSeries.push(wStats.actualKm);
+          chartPaceSeries.push(wStats.avgPaceSec);
+        }
+
+        insights = [
+          `<strong>Tiến độ toàn giáo án (${plan.name}):</strong> Đã tích lũy <strong>${formatDistanceVN(overall.actualKm)} km</strong> trên tổng kế hoạch <strong>${formatDistanceVN(overall.planKm)} km</strong> (đạt <strong>${pctAll}%</strong>).`,
+          `<strong>Nhịp độ & khối lượng:</strong> Tổng cộng <strong>${overall.sessions}</strong> buổi chạy thực tế với pace bình quân <strong>${overall.avgPaceStr} /km</strong>.`,
+          `<strong>Theo dõi nhịp tiến độ:</strong> Đồ thị thể hiện khối lượng KH và TT từng tuần từ Tuần 1 đến Tuần ${totalWeeks} để dễ nhận diện giai đoạn tăng tải, đỉnh điểm và giảm tải (taper).`
+        ];
+
+        const typeRows = Object.values(overall.byType).map(bt => {
+          const tObj = workoutTypes.find(x => x.id === bt.typeId) || { name: bt.typeId, color: "#0284c7" };
+          const avgP = bt.paceKmW > 0 ? secToPace(bt.paceSecW / bt.paceKmW) : "--:--";
+          return `
+            <tr>
+              <td class="py-1.5 font-semibold">
+                <span class="inline-block h-2.5 w-2.5 rounded-full mr-1.5" style="background:${tObj.color}"></span>
+                ${escapeHtml(tObj.name)}
+              </td>
+              <td class="py-1.5 text-right">${bt.sessions} buổi</td>
+              <td class="py-1.5 text-right">${formatDistanceVN(bt.planKm)} km</td>
+              <td class="py-1.5 text-right font-bold">${formatDistanceVN(bt.actualKm)} km</td>
+              <td class="py-1.5 text-right text-sky-600 dark:text-sky-400">${avgP}</td>
+            </tr>
+          `;
+        }).join("");
+
+        tableHtml = `
+          <table class="w-full text-xs tabular-nums border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <th class="py-2 text-left">Loại buổi tập</th>
+                <th class="py-2 text-right">Số buổi</th>
+                <th class="py-2 text-right">KH (km)</th>
+                <th class="py-2 text-right">TT (km)</th>
+                <th class="py-2 text-right">Pace TB</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">${typeRows || `<tr><td colspan="5" class="py-3 text-center text-slate-400">Chưa có dữ liệu buổi chạy</td></tr>`}</tbody>
+          </table>
+        `;
+      }
+
+      // Render 4 KPI
+      kpiGrid.innerHTML = kpis.map(k => `
+        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">${k.label}</div>
+          <div class="mt-1 text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">${k.val}</div>
+          <div class="mt-0.5 text-xs font-medium text-sky-600 dark:text-sky-400 tabular-nums">${k.sub}</div>
+        </div>
+      `).join("");
+
+      commentary.innerHTML = insights.map(line => `
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5">
+          ${line}
+        </div>
+      `).join("");
+
+      document.getElementById("chartPeriodBadge").textContent = periodBadgeText;
+      document.getElementById("analyticsTableTitle").textContent = tableTitleText;
+      tableBox.innerHTML = tableHtml;
+
+      renderAnalyticsChart(chartKind, chartLabels, chartPlanSeries, chartActualSeries, chartPaceSeries);
+    }
+
+    function renderAnalyticsChart(kind, labels, planData, actualData, paceSecData) {
+      const canvas = document.getElementById("analyticsChartCanvas");
+      if (!canvas || typeof Chart === "undefined") return;
+      if (analyticsChartInstance) {
+        analyticsChartInstance.destroy();
+      }
+
+      const isDark = document.documentElement.classList.contains("dark");
+      const textColor = isDark ? "#cbd5e1" : "#334155";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.08)";
+
+      let datasets = [];
+      let chartType = "bar";
+
+      if (kind === "line") {
+        chartType = "line";
+        datasets = [
+          {
+            label: "Kế hoạch (km)",
+            data: planData,
+            borderColor: "#38bdf8",
+            backgroundColor: "rgba(56, 189, 248, 0.18)",
+            tension: 0.3,
+            fill: false
+          },
+          {
+            label: "Thực tế (km)",
+            data: actualData,
+            borderColor: "#10b981",
+            backgroundColor: "rgba(16, 185, 129, 0.2)",
+            tension: 0.3,
+            fill: false
+          }
+        ];
+      } else if (kind === "mixed") {
+        chartType = "bar";
+        datasets = [
+          {
+            type: "bar",
+            label: "Kế hoạch (km)",
+            data: planData,
+            backgroundColor: "rgba(56, 189, 248, 0.45)",
+            borderColor: "#0284c7",
+            borderWidth: 1,
+            yAxisID: "y"
+          },
+          {
+            type: "bar",
+            label: "Thực tế (km)",
+            data: actualData,
+            backgroundColor: "rgba(16, 185, 129, 0.75)",
+            borderColor: "#059669",
+            borderWidth: 1,
+            yAxisID: "y"
+          },
+          {
+            type: "line",
+            label: "Pace TT (giây/km)",
+            data: paceSecData,
+            borderColor: "#f59e0b",
+            backgroundColor: "#f59e0b",
+            tension: 0.25,
+            yAxisID: "y1"
+          }
+        ];
+      } else {
+        chartType = "bar";
+        datasets = [
+          {
+            label: "Kế hoạch (km)",
+            data: planData,
+            backgroundColor: "rgba(56, 189, 248, 0.55)",
+            borderColor: "#0284c7",
+            borderWidth: 1,
+            borderRadius: 6
+          },
+          {
+            label: "Thực tế (km)",
+            data: actualData,
+            backgroundColor: "rgba(16, 185, 129, 0.8)",
+            borderColor: "#059669",
+            borderWidth: 1,
+            borderRadius: 6
+          }
+        ];
+      }
+
+      const scales = {
+        x: {
+          ticks: { color: textColor, font: { size: 11 } },
+          grid: { color: gridColor }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: { color: textColor, font: { size: 11 } },
+          grid: { color: gridColor }
+        }
+      };
+
+      if (kind === "mixed") {
+        scales.y1 = {
+          position: "right",
+          beginAtZero: false,
+          ticks: {
+            color: "#f59e0b",
+            font: { size: 11 },
+            callback: (val) => val ? secToPace(val) : ""
+          },
+          grid: { drawOnChartArea: false }
+        };
+      }
+
+      analyticsChartInstance = new Chart(canvas.getContext("2d"), {
+        type: chartType,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: textColor, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const lbl = ctx.dataset.label || "";
+                  const v = ctx.parsed.y;
+                  if (v === null || v === undefined) return `${lbl}: —`;
+                  if (lbl.includes("Pace")) return `${lbl}: ${secToPace(v)} /km`;
+                  return `${lbl}: ${formatDistanceVN(v)} km`;
+                }
+              }
+            }
+          },
+          scales
+        }
+      });
+    }
+
+    // ================= QUẢN LÝ GIÁO ÁN, LOẠI BUỔI & THÀNH VIÊN =================
     function openPlanModal() {
       editingPlanId = null;
       document.getElementById("planModalTitle").textContent = "Tạo giáo án mới";
