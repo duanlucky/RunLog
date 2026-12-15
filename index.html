@@ -95,7 +95,7 @@
   <script>
     (function initThemeEarly() {
       const saved = localStorage.getItem('runlog_theme');
-      const isDark = saved ? saved === 'dark' : true;
+      const isDark = saved ? saved === 'dark' : false;
       document.documentElement.classList.toggle('dark', isDark);
     })();
   </script>
@@ -114,8 +114,9 @@
           </p>
         </div>
         <button id="authThemeBtn" type="button" onclick="toggleTheme()"
-          class="shrink-0 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition">
-          <span id="authThemeLabel">Sáng</span>
+          class="w-[84px] justify-center shrink-0 inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition whitespace-nowrap">
+          <span id="authThemeIcon">🌙</span>
+          <span id="authThemeLabel">Tối</span>
         </button>
       </div>
 
@@ -182,56 +183,56 @@
   <!-- Ứng dụng chính -->
   <div id="appScreen" class="hidden min-h-screen flex flex-col">
     <header class="sticky top-0 z-30 border-b border-slate-200/90 dark:border-sky-500/20 bg-white/95 dark:bg-[#071624]/95 backdrop-blur-md">
-      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">RunLog</span>
+      <div class="max-w-[1400px] mx-auto px-3 sm:px-5 py-2 flex flex-wrap lg:flex-nowrap items-center justify-between gap-2">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0">
+          <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white shrink-0">RunLog</span>
           <span id="roleBadge"
-            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            class="hidden xl:inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 truncate max-w-[200px]">
             Đang tải...
           </span>
 
-          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800">
+          <div class="inline-flex shrink-0 rounded-xl bg-slate-100 dark:bg-slate-900 p-0.5 border border-slate-200 dark:border-slate-800">
             <button id="mainTabPlanBtn" type="button" onclick="switchMainTab('plan')"
-              class="rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition">
+              class="rounded-lg px-2.5 py-1 text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap">
               Giáo án
             </button>
             <button id="mainTabAnalyticsBtn" type="button" onclick="switchMainTab('analytics')"
-              class="rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition">
+              class="rounded-lg px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap">
               Thống kê, phân tích
             </button>
           </div>
 
           <button id="modeViewBtn" type="button" onclick="setEditMode(false)"
-            class="rounded-lg px-2.5 py-1 text-xs font-semibold transition border">
+            class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold transition border whitespace-nowrap">
             Chế độ Xem
           </button>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
           <select id="planSelect" onchange="handleSelectPlan(this.value)"
-            class="max-w-[180px] sm:max-w-xs rounded-lg rl-input px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+            class="max-w-[175px] sm:max-w-[215px] rounded-lg rl-input px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500 truncate">
             <option value="">-- Chưa có giáo án --</option>
           </select>
 
           <button id="modeEditBtn" type="button" onclick="setEditMode(true)"
-            class="rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold transition border">
+            class="shrink-0 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold transition border whitespace-nowrap">
             Chế độ Sửa
           </button>
 
           <button type="button" onclick="toggleTheme()"
-            class="inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition"
+            class="w-[84px] justify-center shrink-0 inline-flex items-center gap-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/90 px-2 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-sky-400 transition whitespace-nowrap"
             title="Chuyển đổi giao diện Tối / Sáng">
-            <span id="themeIcon">☀️</span>
-            <span id="themeText">Sáng</span>
+            <span id="themeIcon">🌙</span>
+            <span id="themeText">Tối</span>
           </button>
 
           <button id="adminUsersBtn" type="button" onclick="openUsersModal()"
-            class="hidden rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white transition">
+            class="hidden shrink-0 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-white transition whitespace-nowrap">
             Quản lý thành viên
           </button>
 
           <button type="button" onclick="handleLogout()"
-            class="rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-rose-500/10 hover:border-rose-500/40 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+            class="shrink-0 rounded-lg border border-slate-300 dark:border-slate-700 bg-transparent hover:bg-rose-500/10 hover:border-rose-500/40 px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition whitespace-nowrap">
             Đăng xuất
           </button>
         </div>
@@ -331,19 +332,19 @@
 
           <div class="flex flex-wrap gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 p-1 border border-slate-200 dark:border-slate-800">
             <button id="repTabDayBtn" type="button" onclick="switchReportType('day')"
-              class="rounded-lg px-3 py-1.5 text-xs font-bold bg-sky-600 text-white transition">
+              class="rounded-lg px-3 py-1.5 text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap">
               Báo cáo ngày
             </button>
             <button id="repTabWeekBtn" type="button" onclick="switchReportType('week')"
-              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition whitespace-nowrap">
               Báo cáo tuần
             </button>
             <button id="repTabMonthBtn" type="button" onclick="switchReportType('month')"
-              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition whitespace-nowrap">
               Báo cáo tháng
             </button>
             <button id="repTabPlanBtn" type="button" onclick="switchReportType('plan')"
-              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition">
+              class="rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition whitespace-nowrap">
               Tổng hợp giáo án
             </button>
           </div>
@@ -351,7 +352,7 @@
 
         <!-- Bộ lọc thời gian & loại đồ thị -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 items-end">
-          <!-- 1. Báo cáo ngày: chỉ hiện đúng ngày cần chọn -->
+          <!-- 1. Báo cáo ngày: chỉ hiện đúng ngày cần gõ -->
           <div id="filterDayBox" class="sm:col-span-2 lg:col-span-4 space-y-1">
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
               Ngày báo cáo <span class="text-rose-500">*</span>
@@ -360,7 +361,7 @@
               class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
 
-          <!-- 2. Báo cáo tuần: Từ ngày (bắt buộc) + Đến ngày (mặc định CN tuần đó) -->
+          <!-- 2. Báo cáo tuần: Từ ngày (bắt buộc) + Đến ngày (mặc định CN cuối tuần) -->
           <div id="filterWeekBox" class="hidden sm:col-span-2 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
               <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
@@ -822,10 +823,12 @@
 
       const themeIcon = document.getElementById("themeIcon");
       const themeText = document.getElementById("themeText");
+      const authThemeIcon = document.getElementById("authThemeIcon");
       const authThemeLabel = document.getElementById("authThemeLabel");
 
       if (themeIcon) themeIcon.textContent = icon;
       if (themeText) themeText.textContent = label;
+      if (authThemeIcon) authThemeIcon.textContent = icon;
       if (authThemeLabel) authThemeLabel.textContent = label;
     }
 
@@ -835,9 +838,14 @@
       document.documentElement.classList.toggle("dark", nextDark);
       localStorage.setItem("runlog_theme", nextDark ? "dark" : "light");
       syncThemeButtons();
-      renderPlanView();
-      if (activeMainTab === "analytics") {
-        renderAnalyticsReport();
+      try {
+        if (activeMainTab === "analytics") {
+          renderAnalyticsReport();
+        } else {
+          renderPlanView();
+        }
+      } catch (err) {
+        console.error("Theme render error:", err);
       }
     }
 
@@ -853,15 +861,15 @@
       if (activeMainTab === "analytics") {
         planView.classList.add("hidden");
         analyticsView.classList.remove("hidden");
-        anaBtn.className = "rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition";
-        planBtn.className = "rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        anaBtn.className = "rounded-lg px-2.5 py-1 text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap";
+        planBtn.className = "rounded-lg px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap";
         initAnalyticsFilterDefaults(true);
         renderAnalyticsReport();
       } else {
         analyticsView.classList.add("hidden");
         planView.classList.remove("hidden");
-        planBtn.className = "rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition";
-        anaBtn.className = "rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        planBtn.className = "rounded-lg px-2.5 py-1 text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap";
+        anaBtn.className = "rounded-lg px-2.5 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap";
         renderPlanView();
       }
     }
@@ -1077,12 +1085,12 @@
       const toolbar = document.getElementById("editToolbar");
 
       if (isEditMode) {
-        editBtn.className = "rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 border border-amber-400 transition";
-        viewBtn.className = "rounded-lg px-2.5 py-1 text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        editBtn.className = "shrink-0 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 border border-amber-400 transition whitespace-nowrap";
+        viewBtn.className = "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap";
         toolbar.classList.remove("hidden");
       } else {
-        viewBtn.className = "rounded-lg px-2.5 py-1 text-xs font-semibold bg-sky-600 text-white border border-sky-500 transition";
-        editBtn.className = "rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
+        viewBtn.className = "shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold bg-sky-600 text-white border border-sky-500 transition whitespace-nowrap";
+        editBtn.className = "shrink-0 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-semibold border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition whitespace-nowrap";
         toolbar.classList.add("hidden");
       }
 
@@ -1254,7 +1262,7 @@
 
       if (!plan) {
         document.getElementById("planHeaderInfo").innerHTML = `
-          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa có giáo án</div>
+          <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa chọn giáo án</div>
           <div class="text-xs text-slate-500 dark:text-slate-400">Tạo giáo án mới để bắt đầu theo dõi</div>
         `;
         document.getElementById("statTotalKm").textContent = "0,00 / 0,00 km";
@@ -1865,9 +1873,9 @@
       Object.entries(mapBtns).forEach(([k, btnId]) => {
         const btn = document.getElementById(btnId);
         if (k === repType) {
-          btn.className = "rounded-lg px-3 py-1.5 text-xs font-bold bg-sky-600 text-white transition";
+          btn.className = "rounded-lg px-3 py-1.5 text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap";
         } else {
-          btn.className = "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition";
+          btn.className = "rounded-lg px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 transition whitespace-nowrap";
         }
       });
 
@@ -2156,14 +2164,10 @@
           warningMsg = "Ngày bắt đầu tuần là bắt buộc. Đang tạm dùng ngày bắt đầu giáo án.";
         }
         const weekStartISO = rawStart || planStartISO;
-        let weekEndISO = rawEnd || getSundayOfWeekISO(weekStartISO);
+        const weekEndISO = rawEnd || getSundayOfWeekISO(weekStartISO);
 
         if (weekEndISO < weekStartISO) {
-          warningMsg = `Ngày kết thúc (${formatDateVN(weekEndISO)}) nhỏ hơn ngày bắt đầu (${formatDateVN(weekStartISO)}). Đã đảo lại để tính tạm.`;
-          const tmp = weekEndISO;
-          weekEndISO = weekStartISO;
-          // không đè ô input để người dùng thấy rõ sai sót
-          void tmp;
+          warningMsg = `Ngày kết thúc (${formatDateVN(weekEndISO)}) nhỏ hơn ngày bắt đầu (${formatDateVN(weekStartISO)}). Vui lòng kiểm tra lại.`;
         } else if (diffDaysISO(weekStartISO, weekEndISO) > 13) {
           warningMsg = `Khoảng ngày báo cáo tuần đang dài ${diffDaysISO(weekStartISO, weekEndISO) + 1} ngày (chuẩn 1 tuần là 7 ngày, T2–CN).`;
         }
@@ -2367,7 +2371,6 @@
           </table>
         `;
       } else {
-        // BÁO CÁO TỔNG HỢP TOÀN BỘ GIÁO ÁN
         const rawStart = document.getElementById("reportPlanStartInput").value;
         const rawEnd = document.getElementById("reportPlanEndInput").value;
         if (!rawStart) {
@@ -2487,7 +2490,11 @@
       document.getElementById("analyticsTableTitle").textContent = tableTitleText;
       tableBox.innerHTML = tableHtml;
 
-      renderAnalyticsChart(chartKind, chartLabels, chartPlanSeries, chartActualSeries, chartPaceSeries);
+      try {
+        renderAnalyticsChart(chartKind, chartLabels, chartPlanSeries, chartActualSeries, chartPaceSeries);
+      } catch (err) {
+        console.error("Chart render error:", err);
+      }
     }
 
     function renderAnalyticsChart(kind, labels, planData, actualData, paceSecData) {
@@ -2495,6 +2502,7 @@
       if (!canvas || typeof Chart === "undefined") return;
       if (analyticsChartInstance) {
         analyticsChartInstance.destroy();
+        analyticsChartInstance = null;
       }
 
       const isDark = document.documentElement.classList.contains("dark");
