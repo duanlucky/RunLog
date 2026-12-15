@@ -49,8 +49,36 @@
     }
 
     html:not(.dark) body {
-      background: linear-gradient(180deg, #f4f8fb 0%, #eef5f9 100%);
+      background: linear-gradient(180deg, #f3f7fb 0%, #e9f1f7 100%);
       color: #0f172a;
+    }
+
+    .rl-card {
+      border-radius: 1rem;
+      border-width: 1px;
+      border-color: rgba(203, 213, 225, 0.9);
+      background-color: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark .rl-card {
+      border-color: rgba(56, 189, 248, 0.22);
+      background-color: rgba(9, 27, 44, 0.94);
+      box-shadow: 0 8px 24px rgba(2, 10, 20, 0.35);
+    }
+
+    .rl-input {
+      border-radius: 0.75rem;
+      border-width: 1px;
+      border-color: rgb(203, 213, 225);
+      background-color: rgb(248, 250, 252);
+      color: rgb(15, 23, 42);
+    }
+
+    html.dark .rl-input {
+      border-color: rgb(51, 65, 85);
+      background-color: rgb(2, 6, 23);
+      color: rgb(248, 250, 252);
     }
 
     .custom-scroll::-webkit-scrollbar {
@@ -74,7 +102,7 @@
 
   <!-- Màn hình Đăng Nhập / Đăng Ký -->
   <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl border border-slate-200/90 dark:border-sky-500/25 bg-white dark:bg-[#091b2c]/95 shadow-xl p-6 sm:p-7 space-y-5">
+    <div class="w-full max-w-md rl-card p-6 sm:p-7 space-y-5">
       <div class="flex items-start justify-between gap-3">
         <div>
           <div class="flex items-center gap-2">
@@ -102,17 +130,16 @@
         </button>
       </div>
 
-      <!-- Form Đăng nhập -->
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Email</label>
           <input id="loginEmail" type="email" required placeholder="duannt.simple@gmail.com"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            class="w-full rl-input px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Mật khẩu</label>
           <input id="loginPassword" type="password" required placeholder="••••••••"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            class="w-full rl-input px-3.5 py-2.5 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div id="authNotice" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed"></div>
         <div class="flex items-center justify-between gap-2 pt-1">
@@ -127,22 +154,21 @@
         </div>
       </form>
 
-      <!-- Form Đăng ký mới -->
       <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Họ và tên</label>
           <input id="regFullName" type="text" required placeholder="Nguyễn Tiến Duẩn"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            class="w-full rl-input px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Email</label>
           <input id="regEmail" type="email" required placeholder="name@example.com"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            class="w-full rl-input px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Số điện thoại</label>
           <input id="regPhone" type="tel" required placeholder="0915978898"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/70 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            class="w-full rl-input px-3.5 py-2.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
         </div>
         <div id="regNotice" class="hidden rounded-xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed"></div>
         <button type="submit" id="regSubmitBtn"
@@ -183,7 +209,7 @@
 
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <select id="planSelect" onchange="handleSelectPlan(this.value)"
-            class="max-w-[180px] sm:max-w-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+            class="max-w-[180px] sm:max-w-xs rounded-lg rl-input px-2.5 py-1.5 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
             <option value="">-- Chưa có giáo án --</option>
           </select>
 
@@ -214,7 +240,7 @@
 
     <!-- ================= TAB 1: GIÁO ÁN ================= -->
     <main id="planTabView" class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 px-4 py-3.5 shadow-sm">
+      <div class="rl-card flex flex-col md:flex-row md:items-center justify-between gap-3 px-4 py-3.5">
         <div id="planHeaderInfo" class="space-y-0.5">
           <div class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Chưa chọn giáo án</div>
           <div class="text-xs text-slate-500 dark:text-slate-400">Tạo giáo án mới để bắt đầu theo dõi kế hoạch và thực tế</div>
@@ -247,32 +273,32 @@
       </div>
 
       <section id="statsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+        <div class="rl-card p-3.5 sm:p-4">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Tổng Km Giáo Án (TT / KH)</div>
           <div id="statTotalKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0,00 / 0,00 km</div>
           <div id="statTotalPct" class="mt-0.5 text-xs font-medium text-sky-600 dark:text-sky-400 tabular-nums">0% toàn giáo án</div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+        <div class="rl-card p-3.5 sm:p-4">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Km Tuần Này (TT / KH)</div>
           <div id="statWeekKm" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0,00 / 0,00 km</div>
           <div id="statWeekPct" class="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 tabular-nums">0% tuần hiện tại</div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+        <div class="rl-card p-3.5 sm:p-4">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Số Hoạt Động Đã Chạy</div>
           <div id="statSessionCount" class="mt-1 text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">0 buổi</div>
           <div id="statWeekSessions" class="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">Tuần này: 0 buổi</div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+        <div class="rl-card p-3.5 sm:p-4">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">Pace Trung Bình Thực Tế</div>
           <div id="statAvgPace" class="mt-1 text-lg sm:text-2xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">--:-- /km</div>
           <div id="statWeekPace" class="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">Tuần này: --:-- /km</div>
         </div>
       </section>
 
-      <section class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm space-y-3">
+      <section class="rl-card p-3.5 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Danh sách tuần</span>
           <span id="weekDateRange" class="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums"></span>
@@ -282,7 +308,7 @@
 
       <section id="daysContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></section>
 
-      <div id="emptyState" class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-sky-500/30 bg-white/80 dark:bg-[#091b2c]/70 p-10 text-center space-y-3">
+      <div id="emptyState" class="hidden rl-card border-dashed p-10 text-center space-y-3">
         <div class="text-lg font-bold text-slate-900 dark:text-white">Chưa có giáo án nào</div>
         <p class="text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto">
           Bật <strong>Chế độ Sửa</strong> và bấm <strong>+ Giáo án mới</strong> để tạo giáo án chạy bộ cá nhân của bạn.
@@ -296,7 +322,7 @@
 
     <!-- ================= TAB 2: THỐNG KÊ, PHÂN TÍCH ================= -->
     <main id="analyticsTabView" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-      <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="rl-card p-4 sm:p-5 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Thống kê & Phân tích chuyên môn</h2>
@@ -323,56 +349,94 @@
           </div>
         </div>
 
-        <!-- Bộ lọc cho từng loại báo cáo -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-          <!-- Bộ lọc Ngày -->
-          <div id="filterDayBox" class="space-y-1">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Chọn ngày phân tích</label>
-            <input id="reportDateInput" type="date" onchange="renderAnalyticsReport()"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+        <!-- Bộ lọc thời gian & loại đồ thị -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-3 border-t border-slate-200/80 dark:border-slate-800 items-end">
+          <!-- 1. Báo cáo ngày: chỉ hiện đúng ngày cần chọn -->
+          <div id="filterDayBox" class="sm:col-span-2 lg:col-span-4 space-y-1">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+              Ngày báo cáo <span class="text-rose-500">*</span>
+            </label>
+            <input id="reportDayInput" type="date" onchange="handleDateFilterChange('day')"
+              class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
           </div>
 
-          <!-- Bộ lọc Tuần -->
-          <div id="filterWeekBox" class="hidden space-y-1">
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Chọn ngày trong tuần (T2 → CN)</label>
-            <input id="reportWeekAnchorInput" type="date" onchange="renderAnalyticsReport()"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
-          </div>
-
-          <!-- Bộ lọc Tháng (Từ ngày đến ngày) -->
-          <div id="filterMonthBox" class="hidden sm:col-span-2 grid grid-cols-2 gap-2">
+          <!-- 2. Báo cáo tuần: Từ ngày (bắt buộc) + Đến ngày (mặc định CN tuần đó) -->
+          <div id="filterWeekBox" class="hidden sm:col-span-2 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="space-y-1">
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Từ ngày (Tháng)</label>
-              <input id="reportMonthFromInput" type="date" onchange="renderAnalyticsReport()"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Từ ngày (Bắt đầu tuần) <span class="text-rose-500">*</span>
+              </label>
+              <input id="reportWeekStartInput" type="date" onchange="handleDateFilterChange('week_start')"
+                class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
             <div class="space-y-1">
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Đến ngày (Tháng)</label>
-              <input id="reportMonthToInput" type="date" onchange="renderAnalyticsReport()"
-                class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm tabular-nums text-slate-900 dark:text-white" />
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Đến ngày (Mặc định CN cuối tuần)
+              </label>
+              <input id="reportWeekEndInput" type="date" onchange="handleDateFilterChange('week_end')"
+                class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
             </div>
           </div>
 
-          <!-- Chọn loại đồ thị -->
-          <div class="space-y-1">
+          <!-- 3. Báo cáo tháng: Từ ngày (bắt buộc) + Đến ngày -->
+          <div id="filterMonthBox" class="hidden sm:col-span-2 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Từ ngày <span class="text-rose-500">*</span>
+              </label>
+              <input id="reportMonthStartInput" type="date" onchange="handleDateFilterChange('month_start')"
+                class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Đến ngày
+              </label>
+              <input id="reportMonthEndInput" type="date" onchange="handleDateFilterChange('month_end')"
+                class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <!-- 4. Toàn bộ giáo án: Từ ngày & Đến ngày theo kế hoạch đã lập -->
+          <div id="filterPlanBox" class="hidden sm:col-span-2 lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Ngày bắt đầu giáo án <span class="text-rose-500">*</span>
+              </label>
+              <input id="reportPlanStartInput" type="date" onchange="handleDateFilterChange('plan_start')"
+                class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+                Ngày kết thúc giáo án (Theo kế hoạch)
+              </label>
+              <input id="reportPlanEndInput" type="date" onchange="handleDateFilterChange('plan_end')"
+                class="w-full rl-input px-3 py-2 text-xs sm:text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            </div>
+          </div>
+
+          <!-- Loại đồ thị -->
+          <div class="sm:col-span-2 lg:col-span-4 space-y-1">
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Loại đồ thị</label>
             <select id="chartKindSelect" onchange="renderAnalyticsReport()"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-white">
-              <option value="bar">Đồ thị cột (So sánh KH / TT / Kỳ trước)</option>
+              class="w-full rl-input px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
               <option value="line">Đồ thị đường (Biến thiên & xu hướng)</option>
+              <option value="bar">Đồ thị cột (So sánh KH / TT)</option>
               <option value="mixed">Đồ thị kết hợp (Cột Km + Đường Pace)</option>
             </select>
           </div>
         </div>
+
+        <!-- Cảnh báo kỳ thời gian nếu nhập sai -->
+        <div id="dateWarningBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-300"></div>
       </div>
 
-      <!-- Thẻ chỉ số báo cáo -->
+      <!-- 4 Thẻ chỉ số -->
       <section id="analyticsKpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></section>
 
       <!-- Đồ thị + Phân tích chuyên môn -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2">
+        <div class="lg:col-span-7 rl-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 id="chartTitleLabel" class="text-sm font-bold text-slate-900 dark:text-white">Biểu đồ trực quan</h3>
             <span id="chartPeriodBadge" class="text-xs font-semibold text-sky-600 dark:text-sky-400 tabular-nums"></span>
           </div>
@@ -381,14 +445,14 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="lg:col-span-5 rl-card p-4 sm:p-5 space-y-3">
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">Nhận định & Phân tích chuyên môn</h3>
           <div id="analyticsCommentary" class="space-y-2.5 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200"></div>
         </div>
       </div>
 
-      <!-- Bảng chi tiết dữ liệu / phân bổ theo loại buổi chạy -->
-      <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 sm:p-5 shadow-sm space-y-3">
+      <!-- Bảng chi tiết -->
+      <div class="rl-card p-4 sm:p-5 space-y-3">
         <h3 id="analyticsTableTitle" class="text-sm font-bold text-slate-900 dark:text-white">Bảng đối chiếu chi tiết</h3>
         <div id="analyticsTableContainer" class="overflow-x-auto custom-scroll"></div>
       </div>
@@ -397,7 +461,7 @@
 
   <!-- ================= MODAL SỬA BUỔI CHẠY & SAO CHÉP NGÀY ================= -->
   <div id="dayModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4 my-8">
+    <div class="w-full max-w-2xl rl-card p-5 sm:p-6 shadow-2xl space-y-4 my-8">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h3 id="dayModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Cập nhật buổi chạy</h3>
@@ -410,12 +474,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Loại buổi tập</label>
-            <select id="dayTypeSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white"></select>
+            <select id="dayTypeSelect" class="w-full rl-input px-3 py-2 text-sm"></select>
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tiêu đề buổi tập</label>
             <input id="dayTitleInput" type="text" placeholder="Ví dụ: Easy 10,00 km hoặc Long Run 20,00 km"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+              class="w-full rl-input px-3 py-2 text-sm" />
           </div>
         </div>
 
@@ -426,18 +490,18 @@
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly KH (km — định dạng 0,00)</label>
               <input id="planKmInput" type="text" inputmode="decimal" placeholder="0,00"
                 onblur="formatDistanceInputEl(this)"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+                class="w-full rl-input px-3 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Pace mục tiêu (mm:ss)</label>
               <input id="planPaceInput" type="text" inputmode="numeric" placeholder="05:30"
                 onblur="formatPaceInputEl(this)"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+                class="w-full rl-input px-3 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhịp tim mục tiêu (bpm)</label>
               <input id="planHrInput" type="number" min="0" placeholder="135"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+                class="w-full rl-input px-3 py-1.5 text-sm tabular-nums" />
             </div>
           </div>
 
@@ -447,18 +511,18 @@
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Cự ly thực tế (km — định dạng 0,00)</label>
               <input id="actualKmInput" type="text" inputmode="decimal" placeholder="0,00"
                 onblur="formatDistanceInputEl(this)"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+                class="w-full rl-input px-3 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Pace thực tế (mm:ss)</label>
               <input id="actualPaceInput" type="text" inputmode="numeric" placeholder="05:20"
                 onblur="formatPaceInputEl(this)"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+                class="w-full rl-input px-3 py-1.5 text-sm tabular-nums" />
             </div>
             <div>
               <label class="block text-xs text-slate-600 dark:text-slate-300 mb-1">Nhịp tim TB thực tế (bpm)</label>
               <input id="actualHrInput" type="number" min="0" placeholder="132"
-                class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm tabular-nums text-slate-900 dark:text-white" />
+                class="w-full rl-input px-3 py-1.5 text-sm tabular-nums" />
             </div>
           </div>
         </div>
@@ -466,19 +530,16 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ghi chú buổi chạy</label>
           <textarea id="dayNoteInput" rows="2" placeholder="Cảm giác cơ thể, thời tiết, địa điểm chạy..."
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white"></textarea>
+            class="w-full rl-input px-3 py-2 text-sm"></textarea>
         </div>
 
-        <!-- Khối sao chép buổi chạy sang ngày khác -->
         <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-3.5 space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
             Sao chép buổi chạy sang ngày khác
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center">
-            <select id="copyTargetDaySelect"
-              class="sm:col-span-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs text-slate-900 dark:text-white tabular-nums"></select>
-            <select id="copyScopeSelect"
-              class="sm:col-span-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-2 text-xs text-slate-900 dark:text-white">
+            <select id="copyTargetDaySelect" class="sm:col-span-1 rl-input px-2.5 py-2 text-xs tabular-nums"></select>
+            <select id="copyScopeSelect" class="sm:col-span-1 rl-input px-2.5 py-2 text-xs">
               <option value="full">Copy toàn bộ (KH + TT + Ghi chú)</option>
               <option value="plan_only">Chỉ copy Kế hoạch (KH)</option>
             </select>
@@ -512,7 +573,7 @@
 
   <!-- ================= MODAL NHẬP LIỆU NHANH THEO TUẦN ================= -->
   <div id="weekQuickModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-    <div class="w-full max-w-6xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-4 sm:p-6 shadow-2xl space-y-4 my-6">
+    <div class="w-full max-w-6xl rl-card p-4 sm:p-6 shadow-2xl space-y-4 my-6">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h3 id="weekQuickTitle" class="text-lg font-extrabold text-slate-900 dark:text-white">Nhập liệu nhanh theo tuần</h3>
@@ -555,7 +616,7 @@
 
   <!-- Modal Tạo / Sửa Giáo Án -->
   <div id="planModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4">
+    <div class="w-full max-w-lg rl-card p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 id="planModalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Tạo giáo án mới</h3>
         <button type="button" onclick="closePlanModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
@@ -564,24 +625,24 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tên giáo án</label>
           <input id="planNameInput" type="text" required placeholder="Tiền Phong Marathon 68 (15w)"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+            class="w-full rl-input px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Ngày bắt đầu (Thứ Hai)</label>
             <input id="planStartDateInput" type="date" required
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm tabular-nums text-slate-900 dark:text-white" />
+              class="w-full rl-input px-3 py-2 text-sm tabular-nums" />
           </div>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Số tuần</label>
             <input id="planWeeksInput" type="number" min="1" max="52" required value="15"
-              class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm tabular-nums text-slate-900 dark:text-white" />
+              class="w-full rl-input px-3 py-2 text-sm tabular-nums" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Mục tiêu giáo án</label>
           <input id="planGoalInput" type="text" placeholder="Ví dụ: Sub 3:15 - 3:20 Full Marathon"
-            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+            class="w-full rl-input px-3 py-2 text-sm" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closePlanModal()" class="rounded-xl border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-semibold">Hủy</button>
@@ -593,7 +654,7 @@
 
   <!-- Modal Quản lý loại buổi chạy -->
   <div id="typesModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4">
+    <div class="w-full max-w-md rl-card p-5 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-slate-900 dark:text-white">Loại buổi chạy</h3>
         <button type="button" onclick="closeWorkoutTypesModal()" class="rounded-lg px-2.5 py-1 text-sm font-semibold text-slate-500">✕</button>
@@ -601,7 +662,7 @@
       <div id="typesList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll"></div>
       <form onsubmit="addWorkoutType(event)" class="flex items-center gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
         <input id="newTypeName" type="text" required placeholder="Tên loại mới (vd: Threshold)"
-          class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-white" />
+          class="flex-1 rl-input px-3 py-2 text-sm" />
         <input id="newTypeColor" type="color" value="#0ea5e9" class="h-10 w-12 rounded-lg cursor-pointer bg-transparent" />
         <button type="submit" class="rounded-xl bg-sky-600 hover:bg-sky-500 px-3.5 py-2 text-sm font-semibold text-white">Thêm</button>
       </form>
@@ -610,7 +671,7 @@
 
   <!-- Modal Quản lý thành viên (Admin) -->
   <div id="usersModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#0b1f33] p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
+    <div class="w-full max-w-3xl rl-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h3 class="text-lg font-bold text-slate-900 dark:text-white">Quản lý thành viên</h3>
@@ -655,27 +716,25 @@
     let currentUser = null;
     let currentUserProfile = null;
     let isEditMode = false;
-    let activeMainTab = "plan"; // "plan" | "analytics"
-    let activeReportType = "day"; // "day" | "week" | "month" | "plan"
+    let activeMainTab = "plan";
+    let activeReportType = "day";
     let plans = [];
     let activePlanId = "";
     let activeWeekIndex = 0;
     let workoutTypes = [...DEFAULT_WORKOUT_TYPES];
-    let editingDayMeta = null; // { weekIdx, dayIdx, dayISO, key }
+    let editingDayMeta = null;
     let editingPlanId = null;
     let analyticsChartInstance = null;
 
-    // ================= ĐỊNH DẠNG SỐ & PACE CHUẨN HỆ THỐNG =================
+    // ================= ĐỊNH DẠNG SỐ & PACE =================
     function parseDistanceNum(raw) {
       if (raw === null || raw === undefined || raw === "") return 0;
       if (typeof raw === "number") return isFinite(raw) ? raw : 0;
       let s = String(raw).trim().replace(/\s+/g, "");
       if (!s) return 0;
-      // Hỗ trợ cả dấu phẩy thập phân kiểu vi-VN (1.250,50) và dấu chấm thập phân (1250.50)
       if (s.includes(",") && s.includes(".")) {
         s = s.replace(/\./g, "").replace(",", ".");
       } else if (s.includes(",")) {
-        // Nếu có nhiều dấu phẩy hoặc phần sau dấu phẩy là 3 chữ số hàng nghìn
         const parts = s.split(",");
         if (parts.length === 2 && parts[1].length === 3 && parts[0] !== "0") {
           s = parts[0] + parts[1];
@@ -702,8 +761,7 @@
         inputEl.value = "";
         return;
       }
-      const val = parseDistanceNum(raw);
-      inputEl.value = formatDistanceVN(val, 2);
+      inputEl.value = formatDistanceVN(parseDistanceNum(raw), 2);
     }
 
     function normalizePaceStr(raw) {
@@ -737,8 +795,7 @@
 
     function formatPaceInputEl(inputEl) {
       if (!inputEl) return;
-      const norm = normalizePaceStr(inputEl.value);
-      inputEl.value = norm;
+      inputEl.value = normalizePaceStr(inputEl.value);
     }
 
     function paceToSec(paceStr) {
@@ -798,7 +855,7 @@
         analyticsView.classList.remove("hidden");
         anaBtn.className = "rounded-lg px-3 py-1 text-xs font-bold bg-sky-600 text-white transition";
         planBtn.className = "rounded-lg px-3 py-1 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition";
-        initAnalyticsFilterDefaults();
+        initAnalyticsFilterDefaults(true);
         renderAnalyticsReport();
       } else {
         analyticsView.classList.add("hidden");
@@ -1083,7 +1140,7 @@
       activeWeekIndex = 0;
       renderPlanView();
       if (activeMainTab === "analytics") {
-        initAnalyticsFilterDefaults();
+        initAnalyticsFilterDefaults(true);
         renderAnalyticsReport();
       }
     }
@@ -1093,7 +1150,7 @@
       activeWeekIndex = 0;
       renderPlanView();
       if (activeMainTab === "analytics") {
-        initAnalyticsFilterDefaults();
+        initAnalyticsFilterDefaults(true);
         renderAnalyticsReport();
       }
     }
@@ -1130,9 +1187,20 @@
     function getMondayOfWeekISO(isoDateStr) {
       const [y, m, d] = isoDateStr.split("-").map(Number);
       const dt = new Date(Date.UTC(y, m - 1, d));
-      const dayOfWeek = dt.getUTCDay(); // 0=CN, 1=T2..6=T7
+      const dayOfWeek = dt.getUTCDay();
       const deltaFromMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
       return addDaysToISO(isoDateStr, deltaFromMonday);
+    }
+
+    function getSundayOfWeekISO(isoDateStr) {
+      const mondayISO = getMondayOfWeekISO(isoDateStr);
+      return addDaysToISO(mondayISO, 6);
+    }
+
+    function getMonthEndISO(isoDateStr) {
+      const [y, m] = isoDateStr.split("-").map(Number);
+      const lastDayObj = new Date(Date.UTC(y, m, 0));
+      return `${y}-${String(m).padStart(2, "0")}-${String(lastDayObj.getUTCDate()).padStart(2, "0")}`;
     }
 
     function makeDayKey(weekIdx, dayIdx) {
@@ -1361,7 +1429,7 @@
         }
 
         const card = document.createElement("div");
-        card.className = `rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/95 p-4 shadow-sm flex flex-col justify-between gap-3 ${
+        card.className = `rl-card p-4 flex flex-col justify-between gap-3 ${
           isEditMode ? "cursor-pointer hover:border-sky-400 transition" : ""
         }`;
         if (isEditMode) {
@@ -1522,7 +1590,6 @@
       targetSel.innerHTML = "";
       const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
 
-      // Ưu tiên liệt kê các ngày trong tuần hiện tại trước, sau đó là các ngày khác trong giáo án
       for (let w = 0; w < totalWeeks; w++) {
         for (let d = 0; d < 7; d++) {
           if (w === curWeekIdx && d === curDayIdx) continue;
@@ -1684,41 +1751,41 @@
             ${DAY_NAMES[d]} <span class="text-slate-500 dark:text-slate-400 font-normal">${formatDateVN(dayISO).slice(0, 5)}</span>
           </td>
           <td class="py-1.5 px-2">
-            <select data-field="typeId" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-900 dark:text-white">
+            <select data-field="typeId" class="rl-input px-2 py-1 text-xs">
               ${typeOptionsHtml}
             </select>
           </td>
           <td class="py-1.5 px-2">
             <input data-field="title" type="text" value="${escapeHtml(data.title || "")}" placeholder="Tên buổi"
-              class="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-900 dark:text-white" />
+              class="w-36 rl-input px-2 py-1 text-xs" />
           </td>
           <td class="py-1.5 px-2">
             <input data-field="planKm" type="text" inputmode="decimal" value="${pKm > 0 ? formatDistanceVN(pKm) : ""}" placeholder="0,00"
               onblur="formatDistanceInputEl(this)"
-              class="w-20 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums text-slate-900 dark:text-white" />
+              class="w-20 text-right rl-input px-2 py-1 text-xs tabular-nums" />
           </td>
           <td class="py-1.5 px-2">
             <input data-field="actualKm" type="text" inputmode="decimal" value="${aKm > 0 ? formatDistanceVN(aKm) : ""}" placeholder="0,00"
               onblur="formatDistanceInputEl(this)"
-              class="w-20 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums font-semibold text-slate-900 dark:text-white" />
+              class="w-20 text-right rl-input px-2 py-1 text-xs tabular-nums font-semibold" />
           </td>
           <td class="py-1.5 px-2">
             <input data-field="planPace" type="text" inputmode="numeric" value="${normalizePaceStr(data.planPace)}" placeholder="05:30"
               onblur="formatPaceInputEl(this)"
-              class="w-16 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums text-slate-900 dark:text-white" />
+              class="w-16 text-right rl-input px-2 py-1 text-xs tabular-nums" />
           </td>
           <td class="py-1.5 px-2">
             <input data-field="actualPace" type="text" inputmode="numeric" value="${normalizePaceStr(data.actualPace)}" placeholder="05:20"
               onblur="formatPaceInputEl(this)"
-              class="w-16 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums font-semibold text-sky-600 dark:text-sky-400" />
+              class="w-16 text-right rl-input px-2 py-1 text-xs tabular-nums font-semibold text-sky-600 dark:text-sky-400" />
           </td>
           <td class="py-1.5 px-2">
             <input data-field="actualHr" type="number" min="0" value="${data.actualHr ?? ""}" placeholder="135"
-              class="w-16 text-right rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs tabular-nums text-slate-900 dark:text-white" />
+              class="w-16 text-right rl-input px-2 py-1 text-xs tabular-nums" />
           </td>
           <td class="py-1.5 px-2">
             <input data-field="note" type="text" value="${escapeHtml(data.note || "")}" placeholder="Ghi chú..."
-              class="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-2 py-1 text-xs text-slate-900 dark:text-white" />
+              class="w-36 rl-input px-2 py-1 text-xs" />
           </td>
         `;
         tbody.appendChild(tr);
@@ -1785,7 +1852,7 @@
       }
     }
 
-    // ================= THỐNG KÊ, PHÂN TÍCH (4 BÁO CÁO + ĐỒ THỊ) =================
+    // ================= THỐNG KÊ, PHÂN TÍCH & BỘ LỌC NGÀY =================
     function switchReportType(repType) {
       activeReportType = repType;
       const mapBtns = {
@@ -1807,31 +1874,86 @@
       document.getElementById("filterDayBox").classList.toggle("hidden", repType !== "day");
       document.getElementById("filterWeekBox").classList.toggle("hidden", repType !== "week");
       document.getElementById("filterMonthBox").classList.toggle("hidden", repType !== "month");
+      document.getElementById("filterPlanBox").classList.toggle("hidden", repType !== "plan");
+
+      initAnalyticsFilterDefaults(false);
+      renderAnalyticsReport();
+    }
+
+    function initAnalyticsFilterDefaults(forceReset = false) {
+      const plan = getActivePlan();
+      const baseStart = (plan && plan.startDate && /^\d{4}-\d{2}-\d{2}$/.test(plan.startDate))
+        ? plan.startDate
+        : "2026-12-07";
+      const totalWeeks = Math.max(1, Number(plan && plan.weeks) || 15);
+      const planEndDefault = addDaysToISO(baseStart, totalWeeks * 7 - 1);
+
+      const dayEl = document.getElementById("reportDayInput");
+      const wStartEl = document.getElementById("reportWeekStartInput");
+      const wEndEl = document.getElementById("reportWeekEndInput");
+      const mStartEl = document.getElementById("reportMonthStartInput");
+      const mEndEl = document.getElementById("reportMonthEndInput");
+      const pStartEl = document.getElementById("reportPlanStartInput");
+      const pEndEl = document.getElementById("reportPlanEndInput");
+
+      if (forceReset || !dayEl.value) dayEl.value = baseStart;
+
+      if (forceReset || !wStartEl.value) {
+        wStartEl.value = baseStart;
+        wEndEl.value = getSundayOfWeekISO(baseStart);
+      } else if (!wEndEl.value) {
+        wEndEl.value = getSundayOfWeekISO(wStartEl.value);
+      }
+
+      if (forceReset || !mStartEl.value) {
+        mStartEl.value = baseStart;
+        mEndEl.value = getMonthEndISO(baseStart);
+      } else if (!mEndEl.value) {
+        mEndEl.value = getMonthEndISO(mStartEl.value);
+      }
+
+      if (forceReset || !pStartEl.value || !pEndEl.value) {
+        pStartEl.value = baseStart;
+        pEndEl.value = planEndDefault;
+      }
+    }
+
+    function handleDateFilterChange(source) {
+      const plan = getActivePlan();
+      const baseStart = (plan && plan.startDate && /^\d{4}-\d{2}-\d{2}$/.test(plan.startDate))
+        ? plan.startDate
+        : "2026-12-07";
+      const totalWeeks = Math.max(1, Number(plan && plan.weeks) || 15);
+      const planEndDefault = addDaysToISO(baseStart, totalWeeks * 7 - 1);
+
+      if (source === "week_start") {
+        const ws = document.getElementById("reportWeekStartInput").value;
+        if (ws) {
+          document.getElementById("reportWeekEndInput").value = getSundayOfWeekISO(ws);
+        }
+      } else if (source === "month_start") {
+        const ms = document.getElementById("reportMonthStartInput").value;
+        if (ms) {
+          document.getElementById("reportMonthEndInput").value = getMonthEndISO(ms);
+        }
+      } else if (source === "plan_start" && !document.getElementById("reportPlanEndInput").value) {
+        const ps = document.getElementById("reportPlanStartInput").value;
+        if (ps) {
+          document.getElementById("reportPlanEndInput").value = planEndDefault;
+        }
+      }
 
       renderAnalyticsReport();
     }
 
-    function initAnalyticsFilterDefaults() {
-      const plan = getActivePlan();
-      const baseDate = (plan && plan.startDate && /^\d{4}-\d{2}-\d{2}$/.test(plan.startDate))
-        ? plan.startDate
-        : "2026-12-07";
-
-      const dayEl = document.getElementById("reportDateInput");
-      const weekEl = document.getElementById("reportWeekAnchorInput");
-      const mFromEl = document.getElementById("reportMonthFromInput");
-      const mToEl = document.getElementById("reportMonthToInput");
-
-      if (!dayEl.value) dayEl.value = baseDate;
-      if (!weekEl.value) weekEl.value = baseDate;
-
-      if (!mFromEl.value || !mToEl.value) {
-        const [y, m] = baseDate.split("-").map(Number);
-        const firstISO = `${y}-${String(m).padStart(2, "0")}-01`;
-        const lastDayObj = new Date(Date.UTC(y, m, 0));
-        const lastISO = `${y}-${String(m).padStart(2, "0")}-${String(lastDayObj.getUTCDate()).padStart(2, "0")}`;
-        mFromEl.value = firstISO;
-        mToEl.value = lastISO;
+    function setDateWarning(msg) {
+      const el = document.getElementById("dateWarningBanner");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.classList.remove("hidden");
+        el.textContent = `⚠️ Cảnh báo kỳ thời gian: ${msg}`;
       }
     }
 
@@ -1903,11 +2025,16 @@
       const tableBox = document.getElementById("analyticsTableContainer");
 
       if (!plan) {
+        setDateWarning("");
         kpiGrid.innerHTML = `<div class="col-span-full text-sm text-slate-500">Chưa có giáo án để thống kê.</div>`;
         commentary.innerHTML = `<p>Vui lòng chọn hoặc tạo giáo án trước.</p>`;
         tableBox.innerHTML = "";
         return;
       }
+
+      const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
+      const planStartISO = plan.startDate;
+      const planEndISO = addDaysToISO(planStartISO, totalWeeks * 7 - 1);
 
       const chartKind = document.getElementById("chartKindSelect").value;
       let chartLabels = [];
@@ -1919,11 +2046,20 @@
       let kpis = [];
       let insights = [];
       let tableHtml = "";
+      let warningMsg = "";
 
       if (activeReportType === "day") {
-        const targetISO = document.getElementById("reportDateInput").value || plan.startDate;
-        const prevWeekSameDayISO = addDaysToISO(targetISO, -7);
-        const curDay = getDayDataByISO(plan, targetISO) || {};
+        const targetISO = document.getElementById("reportDayInput").value;
+        if (!targetISO) {
+          warningMsg = "Ngày báo cáo là bắt buộc. Đang tạm dùng ngày bắt đầu giáo án.";
+        }
+        const effDay = targetISO || planStartISO;
+        if (effDay < planStartISO || effDay > planEndISO) {
+          warningMsg = `Ngày ${formatDateVN(effDay)} nằm ngoài khung giáo án (${formatDateVN(planStartISO)} - ${formatDateVN(planEndISO)}).`;
+        }
+
+        const prevWeekSameDayISO = addDaysToISO(effDay, -7);
+        const curDay = getDayDataByISO(plan, effDay) || {};
         const prevDay = getDayDataByISO(plan, prevWeekSameDayISO) || {};
 
         const pKm = getPlanKm(curDay);
@@ -1936,8 +2072,8 @@
         const aPace = normalizePaceStr(curDay.actualPace);
         const aHr = getActualHr(curDay);
 
-        periodBadgeText = `Ngày ${formatDateVN(targetISO)} (vs T2 tuần trước: ${formatDateVN(prevWeekSameDayISO)})`;
-        tableTitleText = `Đối chiếu chi tiết ngày ${formatDateVN(targetISO)} & cùng thứ tuần trước`;
+        periodBadgeText = `Ngày ${formatDateVN(effDay)} (vs ${formatDateVN(prevWeekSameDayISO)})`;
+        tableTitleText = `Đối chiếu chi tiết ngày ${formatDateVN(effDay)} & cùng thứ tuần trước`;
 
         kpis = [
           {
@@ -1962,9 +2098,8 @@
           }
         ];
 
-        // Chuỗi 7 ngày gần nhất quanh ngày chọn để vẽ đồ thị
         for (let offset = -6; offset <= 0; offset++) {
-          const dISO = addDaysToISO(targetISO, offset);
+          const dISO = addDaysToISO(effDay, offset);
           const item = getDayDataByISO(plan, dISO) || {};
           chartLabels.push(formatDateVN(dISO).slice(0, 5));
           chartPlanSeries.push(getPlanKm(item));
@@ -1973,7 +2108,7 @@
         }
 
         insights = [
-          `<strong>Khối lượng ngày ${formatDateVN(targetISO)}:</strong> Thực tế đạt <strong>${formatDistanceVN(aKm)} km</strong> so với kế hoạch <strong>${formatDistanceVN(pKm)} km</strong> (${pKm > 0 ? Math.round((aKm / pKm) * 100) : 0}%).`,
+          `<strong>Khối lượng ngày ${formatDateVN(effDay)}:</strong> Thực tế đạt <strong>${formatDistanceVN(aKm)} km</strong> so với kế hoạch <strong>${formatDistanceVN(pKm)} km</strong> (${pKm > 0 ? Math.round((aKm / pKm) * 100) : 0}%).`,
           `<strong>Đối chiếu cùng thứ tuần trước (${formatDateVN(prevWeekSameDayISO)}):</strong> ${diffPrevKm >= 0 ? `Tăng <strong>+${formatDistanceVN(diffPrevKm)} km</strong>` : `Giảm <strong>${formatDistanceVN(diffPrevKm)} km</strong>`} so với buổi tương ứng tuần trước.`,
           `<strong>Pace & Nhịp tim:</strong> Pace thực tế <strong>${aPace || "--:--"} /km</strong> (KH: ${pPace || "--:--"} /km), HR trung bình <strong>${aHr !== null ? `${aHr} bpm` : "chưa ghi"}</strong>.${curDay.note ? ` Ghi chú: "${escapeHtml(curDay.note)}".` : ""}`
         ];
@@ -2015,58 +2150,80 @@
           </table>
         `;
       } else if (activeReportType === "week") {
-        const anchorISO = document.getElementById("reportWeekAnchorInput").value || plan.startDate;
-        const weekStartISO = getMondayOfWeekISO(anchorISO);
-        const weekEndISO = addDaysToISO(weekStartISO, 6);
-        const prevWeekStartISO = addDaysToISO(weekStartISO, -7);
-        const prevWeekEndISO = addDaysToISO(weekStartISO, -1);
+        const rawStart = document.getElementById("reportWeekStartInput").value;
+        const rawEnd = document.getElementById("reportWeekEndInput").value;
+        if (!rawStart) {
+          warningMsg = "Ngày bắt đầu tuần là bắt buộc. Đang tạm dùng ngày bắt đầu giáo án.";
+        }
+        const weekStartISO = rawStart || planStartISO;
+        let weekEndISO = rawEnd || getSundayOfWeekISO(weekStartISO);
 
-        const curW = summarizeDateRange(plan, weekStartISO, weekEndISO);
-        const prevW = summarizeDateRange(plan, prevWeekStartISO, prevWeekEndISO);
+        if (weekEndISO < weekStartISO) {
+          warningMsg = `Ngày kết thúc (${formatDateVN(weekEndISO)}) nhỏ hơn ngày bắt đầu (${formatDateVN(weekStartISO)}). Đã đảo lại để tính tạm.`;
+          const tmp = weekEndISO;
+          weekEndISO = weekStartISO;
+          // không đè ô input để người dùng thấy rõ sai sót
+          void tmp;
+        } else if (diffDaysISO(weekStartISO, weekEndISO) > 13) {
+          warningMsg = `Khoảng ngày báo cáo tuần đang dài ${diffDaysISO(weekStartISO, weekEndISO) + 1} ngày (chuẩn 1 tuần là 7 ngày, T2–CN).`;
+        }
+
+        const sISO = weekStartISO <= weekEndISO ? weekStartISO : weekEndISO;
+        const eISO = weekStartISO <= weekEndISO ? weekEndISO : weekStartISO;
+        const span = Math.max(1, diffDaysISO(sISO, eISO) + 1);
+        const prevEndISO = addDaysToISO(sISO, -1);
+        const prevStartISO = addDaysToISO(prevEndISO, -(span - 1));
+
+        const curW = summarizeDateRange(plan, sISO, eISO);
+        const prevW = summarizeDateRange(plan, prevStartISO, prevEndISO);
         const diffWeekKm = curW.actualKm - prevW.actualKm;
         const pctPlan = curW.planKm > 0 ? Math.round((curW.actualKm / curW.planKm) * 100) : 0;
 
-        periodBadgeText = `Tuần ${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)} (vs tuần trước)`;
-        tableTitleText = `Biến thiên 7 ngày trong tuần (${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)})`;
+        periodBadgeText = `Tuần ${formatDateVN(sISO)} - ${formatDateVN(eISO)}`;
+        tableTitleText = `Chi tiết từng ngày trong kỳ tuần (${formatDateVN(sISO)} - ${formatDateVN(eISO)})`;
 
         kpis = [
           {
             label: "Tổng Km Tuần (TT / KH)",
             val: `${formatDistanceVN(curW.actualKm)} / ${formatDistanceVN(curW.planKm)} km`,
-            sub: `${pctPlan}% kế hoạch tuần`
+            sub: `${pctPlan}% kế hoạch`
           },
           {
-            label: "So với tuần liền trước",
+            label: "So với kỳ trước",
             val: `${diffWeekKm >= 0 ? "+" : ""}${formatDistanceVN(diffWeekKm)} km`,
-            sub: `Tuần trước: ${formatDistanceVN(prevW.actualKm)} km`
+            sub: `Kỳ trước: ${formatDistanceVN(prevW.actualKm)} km`
           },
           {
-            label: "Pace TB Tuần",
+            label: "Pace TB Kỳ",
             val: `${curW.avgPaceStr} /km`,
-            sub: `Tuần trước: ${prevW.avgPaceStr} /km`
+            sub: `Kỳ trước: ${prevW.avgPaceStr} /km`
           },
           {
             label: "Số buổi chạy",
             val: `${curW.sessions} buổi`,
-            sub: `Tuần trước: ${prevW.sessions} buổi`
+            sub: `Kỳ trước: ${prevW.sessions} buổi`
           }
         ];
 
         const dayRowsHtml = [];
-        for (let d = 0; d < 7; d++) {
-          const dISO = addDaysToISO(weekStartISO, d);
+        for (let i = 0; i < span; i++) {
+          const dISO = addDaysToISO(sISO, i);
           const item = getDayDataByISO(plan, dISO) || {};
           const dPKm = getPlanKm(item);
           const dAKm = getActualKm(item);
           const dPace = normalizePaceStr(item.actualPace);
-          chartLabels.push(`${DAY_NAMES[d].replace("Thứ ", "T")} (${formatDateVN(dISO).slice(0, 5)})`);
+          const [yy, mm, dd] = dISO.split("-").map(Number);
+          const dow = new Date(Date.UTC(yy, mm - 1, dd)).getUTCDay();
+          const dayIdx = dow === 0 ? 6 : dow - 1;
+
+          chartLabels.push(`${DAY_NAMES[dayIdx].replace("Thứ ", "T")} (${formatDateVN(dISO).slice(0, 5)})`);
           chartPlanSeries.push(dPKm);
           chartActualSeries.push(dAKm);
           chartPaceSeries.push(paceToSec(dPace));
 
           dayRowsHtml.push(`
             <tr>
-              <td class="py-1.5 font-semibold">${DAY_NAMES[d]} (${formatDateVN(dISO)})</td>
+              <td class="py-1.5 font-semibold">${DAY_NAMES[dayIdx]} (${formatDateVN(dISO)})</td>
               <td class="py-1.5">${escapeHtml(item.title || "—")}</td>
               <td class="py-1.5 text-right">${formatDistanceVN(dPKm)} km</td>
               <td class="py-1.5 text-right font-bold">${formatDistanceVN(dAKm)} km</td>
@@ -2077,9 +2234,9 @@
         }
 
         insights = [
-          `<strong>Khối lượng tuần (${formatDateVN(weekStartISO)} - ${formatDateVN(weekEndISO)}):</strong> Đạt <strong>${formatDistanceVN(curW.actualKm)} km</strong> / <strong>${formatDistanceVN(curW.planKm)} km</strong> KH (<strong>${pctPlan}%</strong>) qua <strong>${curW.sessions}</strong> buổi chạy.`,
-          `<strong>So với tuần liền trước:</strong> ${diffWeekKm >= 0 ? `Tăng khối lượng <strong>+${formatDistanceVN(diffWeekKm)} km</strong>` : `Giảm tải <strong>${formatDistanceVN(diffWeekKm)} km</strong>`} so với mốc <strong>${formatDistanceVN(prevW.actualKm)} km</strong> của tuần trước.`,
-          `<strong>Hiệu suất tốc độ & nhịp tim:</strong> Pace bình quân gia quyền theo km đạt <strong>${curW.avgPaceStr} /km</strong>, nhịp tim trung bình <strong>${curW.avgHr !== null ? `${curW.avgHr} bpm` : "—"}</strong>.`
+          `<strong>Khối lượng (${formatDateVN(sISO)} - ${formatDateVN(eISO)}):</strong> Đạt <strong>${formatDistanceVN(curW.actualKm)} km</strong> / <strong>${formatDistanceVN(curW.planKm)} km</strong> KH (<strong>${pctPlan}%</strong>) qua <strong>${curW.sessions}</strong> buổi.`,
+          `<strong>So với kỳ liền trước (${formatDateVN(prevStartISO)} - ${formatDateVN(prevEndISO)}):</strong> ${diffWeekKm >= 0 ? `Tăng <strong>+${formatDistanceVN(diffWeekKm)} km</strong>` : `Giảm <strong>${formatDistanceVN(diffWeekKm)} km</strong>`}.`,
+          `<strong>Pace & HR:</strong> Pace bình quân <strong>${curW.avgPaceStr} /km</strong>, nhịp tim trung bình <strong>${curW.avgHr !== null ? `${curW.avgHr} bpm` : "—"}</strong>.`
         ];
 
         tableHtml = `
@@ -2098,12 +2255,22 @@
           </table>
         `;
       } else if (activeReportType === "month") {
-        const fromISO = document.getElementById("reportMonthFromInput").value || plan.startDate;
-        const toISO = document.getElementById("reportMonthToInput").value || addDaysToISO(fromISO, 29);
-        const startM = fromISO <= toISO ? fromISO : toISO;
-        const endM = fromISO <= toISO ? toISO : fromISO;
+        const rawStart = document.getElementById("reportMonthStartInput").value;
+        const rawEnd = document.getElementById("reportMonthEndInput").value;
+        if (!rawStart) {
+          warningMsg = "Ngày bắt đầu tháng là bắt buộc. Đang tạm dùng ngày bắt đầu giáo án.";
+        }
+        const mStart = rawStart || planStartISO;
+        const mEnd = rawEnd || getMonthEndISO(mStart);
 
-        // Tháng liền trước tương ứng độ dài khoảng ngày
+        if (mEnd < mStart) {
+          warningMsg = `Ngày kết thúc (${formatDateVN(mEnd)}) nhỏ hơn ngày bắt đầu (${formatDateVN(mStart)}). Vui lòng kiểm tra lại kỳ tháng.`;
+        } else if (diffDaysISO(mStart, mEnd) > 92) {
+          warningMsg = `Khoảng ngày báo cáo tháng vượt quá 3 tháng (${diffDaysISO(mStart, mEnd) + 1} ngày).`;
+        }
+
+        const startM = mStart <= mEnd ? mStart : mEnd;
+        const endM = mStart <= mEnd ? mEnd : mStart;
         const spanDays = Math.max(1, diffDaysISO(startM, endM) + 1);
         const prevEndM = addDaysToISO(startM, -1);
         const prevStartM = addDaysToISO(prevEndM, -(spanDays - 1));
@@ -2113,14 +2280,13 @@
         const diffMonthKm = curM.actualKm - prevM.actualKm;
         const pctM = curM.planKm > 0 ? Math.round((curM.actualKm / curM.planKm) * 100) : 0;
 
-        // Tách các tuần trong khung tháng: tuần đầu bắt đầu từ startM đến Chủ Nhật của tuần đó
         const subWeeks = [];
         let cursor = startM;
         let wCounter = 1;
         while (cursor <= endM) {
           const [cy, cm, cd] = cursor.split("-").map(Number);
           const dt = new Date(Date.UTC(cy, cm - 1, cd));
-          const dow = dt.getUTCDay(); // 0 = CN
+          const dow = dt.getUTCDay();
           const daysUntilSun = dow === 0 ? 0 : 7 - dow;
           const proposedEnd = addDaysToISO(cursor, daysUntilSun);
           const subEnd = proposedEnd <= endM ? proposedEnd : endM;
@@ -2135,14 +2301,14 @@
           wCounter += 1;
         }
 
-        periodBadgeText = `Từ ${formatDateVN(startM)} đến ${formatDateVN(endM)} (${subWeeks.length} tuần con)`;
+        periodBadgeText = `Tháng ${formatDateVN(startM)} - ${formatDateVN(endM)} (${subWeeks.length} tuần)`;
         tableTitleText = `Biến thiên từng tuần trong kỳ tháng (${formatDateVN(startM)} - ${formatDateVN(endM)})`;
 
         kpis = [
           {
             label: "Tổng Km Tháng (TT / KH)",
             val: `${formatDistanceVN(curM.actualKm)} / ${formatDistanceVN(curM.planKm)} km`,
-            sub: `${pctM}% kế hoạch kỳ tháng`
+            sub: `${pctM}% kế hoạch kỳ`
           },
           {
             label: "So với kỳ trước",
@@ -2150,12 +2316,12 @@
             sub: `Kỳ trước: ${formatDistanceVN(prevM.actualKm)} km`
           },
           {
-            label: "Pace TB Kỳ Tháng",
+            label: "Pace TB Kỳ",
             val: `${curM.avgPaceStr} /km`,
             sub: `Kỳ trước: ${prevM.avgPaceStr} /km`
           },
           {
-            label: "Số buổi / Tuần con",
+            label: "Số buổi / Tuần",
             val: `${curM.sessions} buổi / ${subWeeks.length}w`,
             sub: `HR TB: ${curM.avgHr !== null ? `${curM.avgHr} bpm` : "—"}`
           }
@@ -2169,9 +2335,9 @@
         });
 
         insights = [
-          `<strong>Tổng khối lượng kỳ tháng (${formatDateVN(startM)} - ${formatDateVN(endM)}):</strong> Đạt <strong>${formatDistanceVN(curM.actualKm)} km</strong> / <strong>${formatDistanceVN(curM.planKm)} km</strong> KH (<strong>${pctM}%</strong>).`,
-          `<strong>Quy tắc chia tuần trong tháng:</strong> Tuần 1 tính từ ngày đầu kỳ (<strong>${formatDateVN(startM)}</strong>) đến Chủ Nhật gần nhất, các tuần tiếp theo trọn tuần T2–CN.`,
-          `<strong>So sánh kỳ liền trước:</strong> ${diffMonthKm >= 0 ? `Tăng <strong>+${formatDistanceVN(diffMonthKm)} km</strong>` : `Giảm <strong>${formatDistanceVN(diffMonthKm)} km</strong>`} so với kỳ trước (${formatDistanceVN(prevM.actualKm)} km), pace trung bình <strong>${curM.avgPaceStr} /km</strong>.`
+          `<strong>Tổng khối lượng (${formatDateVN(startM)} - ${formatDateVN(endM)}):</strong> Đạt <strong>${formatDistanceVN(curM.actualKm)} km</strong> / <strong>${formatDistanceVN(curM.planKm)} km</strong> KH (<strong>${pctM}%</strong>).`,
+          `<strong>Chia tuần trong tháng:</strong> Tuần 1 từ <strong>${formatDateVN(startM)}</strong> đến Chủ Nhật gần nhất, các tuần sau theo T2–CN.`,
+          `<strong>So với kỳ liền trước:</strong> ${diffMonthKm >= 0 ? `Tăng <strong>+${formatDistanceVN(diffMonthKm)} km</strong>` : `Giảm <strong>${formatDistanceVN(diffMonthKm)} km</strong>`}, pace trung bình <strong>${curM.avgPaceStr} /km</strong>.`
         ];
 
         const swRows = subWeeks.map(sw => `
@@ -2202,13 +2368,26 @@
         `;
       } else {
         // BÁO CÁO TỔNG HỢP TOÀN BỘ GIÁO ÁN
-        const totalWeeks = Math.max(1, Number(plan.weeks) || 1);
-        const allStart = plan.startDate;
-        const allEnd = addDaysToISO(plan.startDate, totalWeeks * 7 - 1);
-        const overall = summarizeDateRange(plan, allStart, allEnd);
+        const rawStart = document.getElementById("reportPlanStartInput").value;
+        const rawEnd = document.getElementById("reportPlanEndInput").value;
+        if (!rawStart) {
+          warningMsg = "Ngày bắt đầu giáo án là bắt buộc. Đang tạm dùng ngày lập giáo án.";
+        }
+        const effStart = rawStart || planStartISO;
+        const effEnd = rawEnd || planEndISO;
+
+        if (effEnd < effStart) {
+          warningMsg = `Ngày kết thúc (${formatDateVN(effEnd)}) nhỏ hơn ngày bắt đầu (${formatDateVN(effStart)}).`;
+        } else if (effStart !== planStartISO || effEnd !== planEndISO) {
+          warningMsg = `Đang xem khoảng ${formatDateVN(effStart)} - ${formatDateVN(effEnd)} (khung giáo án gốc: ${formatDateVN(planStartISO)} - ${formatDateVN(planEndISO)}).`;
+        }
+
+        const sAll = effStart <= effEnd ? effStart : effEnd;
+        const eAll = effStart <= effEnd ? effEnd : effStart;
+        const overall = summarizeDateRange(plan, sAll, eAll);
         const pctAll = overall.planKm > 0 ? Math.round((overall.actualKm / overall.planKm) * 100) : 0;
 
-        periodBadgeText = `${plan.name} · ${totalWeeks} tuần (${formatDateVN(allStart)} - ${formatDateVN(allEnd)})`;
+        periodBadgeText = `${plan.name} · ${formatDateVN(sAll)} - ${formatDateVN(eAll)}`;
         tableTitleText = `Phân bổ theo loại buổi chạy — Toàn giáo án`;
 
         kpis = [
@@ -2235,9 +2414,14 @@
         ];
 
         for (let w = 0; w < totalWeeks; w++) {
-          const wStart = addDaysToISO(plan.startDate, w * 7);
-          const wEnd = addDaysToISO(plan.startDate, w * 7 + 6);
-          const wStats = summarizeDateRange(plan, wStart, wEnd);
+          const wS = addDaysToISO(planStartISO, w * 7);
+          const wE = addDaysToISO(planStartISO, w * 7 + 6);
+          const clipStart = wS > sAll ? wS : sAll;
+          const clipEnd = wE < eAll ? wE : eAll;
+          const wStats = clipStart <= clipEnd
+            ? summarizeDateRange(plan, clipStart, clipEnd)
+            : { planKm: 0, actualKm: 0, avgPaceSec: null };
+
           chartLabels.push(`Tuần ${w + 1}`);
           chartPlanSeries.push(wStats.planKm);
           chartActualSeries.push(wStats.actualKm);
@@ -2245,9 +2429,9 @@
         }
 
         insights = [
-          `<strong>Tiến độ toàn giáo án (${plan.name}):</strong> Đã tích lũy <strong>${formatDistanceVN(overall.actualKm)} km</strong> trên tổng kế hoạch <strong>${formatDistanceVN(overall.planKm)} km</strong> (đạt <strong>${pctAll}%</strong>).`,
-          `<strong>Nhịp độ & khối lượng:</strong> Tổng cộng <strong>${overall.sessions}</strong> buổi chạy thực tế với pace bình quân <strong>${overall.avgPaceStr} /km</strong>.`,
-          `<strong>Theo dõi nhịp tiến độ:</strong> Đồ thị thể hiện khối lượng KH và TT từng tuần từ Tuần 1 đến Tuần ${totalWeeks} để dễ nhận diện giai đoạn tăng tải, đỉnh điểm và giảm tải (taper).`
+          `<strong>Tiến độ (${formatDateVN(sAll)} - ${formatDateVN(eAll)}):</strong> Tích lũy <strong>${formatDistanceVN(overall.actualKm)} km</strong> / <strong>${formatDistanceVN(overall.planKm)} km</strong> KH (<strong>${pctAll}%</strong>).`,
+          `<strong>Nhịp độ & khối lượng:</strong> Tổng <strong>${overall.sessions}</strong> buổi chạy thực tế, pace bình quân <strong>${overall.avgPaceStr} /km</strong>.`,
+          `<strong>Kế hoạch gốc:</strong> Bắt đầu <strong>${formatDateVN(planStartISO)}</strong> đến <strong>${formatDateVN(planEndISO)}</strong> (${totalWeeks} tuần).`
         ];
 
         const typeRows = Object.values(overall.byType).map(bt => {
@@ -2283,9 +2467,10 @@
         `;
       }
 
-      // Render 4 KPI
+      setDateWarning(warningMsg);
+
       kpiGrid.innerHTML = kpis.map(k => `
-        <div class="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#091b2c]/90 p-3.5 sm:p-4 shadow-sm">
+        <div class="rl-card p-3.5 sm:p-4">
           <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">${k.label}</div>
           <div class="mt-1 text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">${k.val}</div>
           <div class="mt-0.5 text-xs font-medium text-sky-600 dark:text-sky-400 tabular-nums">${k.sub}</div>
@@ -2315,28 +2500,30 @@
       const isDark = document.documentElement.classList.contains("dark");
       const textColor = isDark ? "#cbd5e1" : "#334155";
       const gridColor = isDark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.08)";
+      const planStroke = isDark ? "#38bdf8" : "#0284c7";
+      const actualStroke = isDark ? "#34d399" : "#059669";
 
       let datasets = [];
-      let chartType = "bar";
+      let chartType = "line";
 
-      if (kind === "line") {
-        chartType = "line";
+      if (kind === "bar") {
+        chartType = "bar";
         datasets = [
           {
             label: "Kế hoạch (km)",
             data: planData,
-            borderColor: "#38bdf8",
-            backgroundColor: "rgba(56, 189, 248, 0.18)",
-            tension: 0.3,
-            fill: false
+            backgroundColor: isDark ? "rgba(56, 189, 248, 0.55)" : "rgba(2, 132, 199, 0.55)",
+            borderColor: planStroke,
+            borderWidth: 1,
+            borderRadius: 6
           },
           {
             label: "Thực tế (km)",
             data: actualData,
-            borderColor: "#10b981",
-            backgroundColor: "rgba(16, 185, 129, 0.2)",
-            tension: 0.3,
-            fill: false
+            backgroundColor: isDark ? "rgba(52, 211, 153, 0.75)" : "rgba(5, 150, 105, 0.75)",
+            borderColor: actualStroke,
+            borderWidth: 1,
+            borderRadius: 6
           }
         ];
       } else if (kind === "mixed") {
@@ -2346,8 +2533,8 @@
             type: "bar",
             label: "Kế hoạch (km)",
             data: planData,
-            backgroundColor: "rgba(56, 189, 248, 0.45)",
-            borderColor: "#0284c7",
+            backgroundColor: isDark ? "rgba(56, 189, 248, 0.45)" : "rgba(2, 132, 199, 0.45)",
+            borderColor: planStroke,
             borderWidth: 1,
             yAxisID: "y"
           },
@@ -2355,8 +2542,8 @@
             type: "bar",
             label: "Thực tế (km)",
             data: actualData,
-            backgroundColor: "rgba(16, 185, 129, 0.75)",
-            borderColor: "#059669",
+            backgroundColor: isDark ? "rgba(52, 211, 153, 0.72)" : "rgba(5, 150, 105, 0.72)",
+            borderColor: actualStroke,
             borderWidth: 1,
             yAxisID: "y"
           },
@@ -2371,23 +2558,27 @@
           }
         ];
       } else {
-        chartType = "bar";
+        chartType = "line";
         datasets = [
           {
             label: "Kế hoạch (km)",
             data: planData,
-            backgroundColor: "rgba(56, 189, 248, 0.55)",
-            borderColor: "#0284c7",
-            borderWidth: 1,
-            borderRadius: 6
+            borderColor: planStroke,
+            backgroundColor: isDark ? "rgba(56, 189, 248, 0.18)" : "rgba(2, 132, 199, 0.14)",
+            borderWidth: 2.5,
+            pointRadius: 3,
+            tension: 0.25,
+            fill: false
           },
           {
             label: "Thực tế (km)",
             data: actualData,
-            backgroundColor: "rgba(16, 185, 129, 0.8)",
-            borderColor: "#059669",
-            borderWidth: 1,
-            borderRadius: 6
+            borderColor: actualStroke,
+            backgroundColor: isDark ? "rgba(52, 211, 153, 0.2)" : "rgba(5, 150, 105, 0.16)",
+            borderWidth: 2.5,
+            pointRadius: 3,
+            tension: 0.25,
+            fill: false
           }
         ];
       }
@@ -2409,7 +2600,7 @@
           position: "right",
           beginAtZero: false,
           ticks: {
-            color: "#f59e0b",
+            color: "#d97706",
             font: { size: 11 },
             callback: (val) => val ? secToPace(val) : ""
           },
